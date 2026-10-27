@@ -40,7 +40,7 @@ export default function GroupCreateJoinScreen({ navigation }) {
     setLoading(true);
     try {
       const result = await createGroup(token, { groupName });
-      navigation.navigate('GroupStatus', {
+      navigation.replace('GroupStatus', {
         groupId: result.groupId,
         groupName: result.groupName,
         inviteCode: result.inviteCode,
@@ -60,7 +60,7 @@ export default function GroupCreateJoinScreen({ navigation }) {
     setLoading(true);
     try {
       const result = await joinGroup(token, { inviteCode: inviteCodeInput.trim().toUpperCase() });
-      navigation.navigate('GroupStatus', {
+      navigation.replace('GroupStatus', {
         groupId: result.groupId,
         groupName: result.groupName,
       });
@@ -84,9 +84,11 @@ export default function GroupCreateJoinScreen({ navigation }) {
         keyboardDismissMode="on-drag"
       >
       <View style={styles.header}>
-        <View style={styles.eyebrowRow}>
-          <View style={styles.eyebrowDot} />
-          <Text style={styles.eyebrow}>LẬP KẾ HOẠCH</Text>
+        <View style={styles.headerTopRow}>
+          <View style={styles.eyebrowRow}>
+            <View style={styles.eyebrowDot} />
+            <Text style={styles.eyebrow}>LẬP KẾ HOẠCH</Text>
+          </View>
         </View>
         <Text style={styles.greeting}>Chào {user?.name?.split(' ').pop() || 'bạn'}</Text>
         <Text style={styles.title}>Bắt đầu cuộc hẹn</Text>
@@ -161,7 +163,7 @@ export default function GroupCreateJoinScreen({ navigation }) {
         <View style={[styles.formCard, shadow]}>
           <View style={styles.formHeading}>
             <View style={[styles.formIcon, styles.joinIcon]}>
-              <Ionicons name="enter-outline" size={22} color={colors.primary} />
+              <Ionicons name="person-add-outline" size={22} color={colors.primary} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.formTitle}>Tham gia nhóm</Text>
@@ -222,11 +224,15 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     marginBottom: spacing.xl,
   },
+  headerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
   eyebrowRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    marginBottom: spacing.md,
   },
   eyebrowDot: {
     width: 8,

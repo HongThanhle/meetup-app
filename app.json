@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "meetup-frontend",
-    "slug": "meetup-frontend",
+    "name": "Điểm Hẹn",
+    "slug": "diem-hen",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",

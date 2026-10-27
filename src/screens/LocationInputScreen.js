@@ -9,6 +9,7 @@ import {
   Alert,
   ScrollView,
 } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import {
   submitGPSLocation,
@@ -19,14 +20,22 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { colors, spacing, radius, typography, shadow } from '../theme/theme';
 
+const TRAVEL_MODES = [
+  { id: 'motorcycle', icon: '🏍️', label: 'Xe máy' },
+  { id: 'drive', icon: '🚗', label: 'Ô tô' },
+  { id: 'walk', icon: '🚶', label: 'Đi bộ' },
+];
+
 export default function LocationInputScreen({ route, navigation }) {
   const { groupId } = route.params;
   const { token } = useAuth();
 
   const [mode, setMode] = useState(null);
+  const [travelMode, setTravelMode] = useState('motorcycle');
   const [addressText, setAddressText] = useState('');
   const [loading, setLoading] = useState(false);
   const [confirmData, setConfirmData] = useState(null);
+  const [geocodeCandidates, setGeocodeCandidates] = useState([]);
 
   const handleUseGPS = async () => {
     setLoading(true);
@@ -69,12 +78,22 @@ export default function LocationInputScreen({ route, navigation }) {
     setLoading(true);
     try {
       const result = await geocodePreview(token, { address: addressText });
-      setConfirmData({ ...result, source: 'manual' });
+      setGeocodeCandidates(result.candidates || []);
+      if ((result.candidates || []).length === 0) {
+        Alert.alert('Không tìm được địa chỉ', 'Thử nhập địa chỉ chi tiết hơn.');
+      }
     } catch (err) {
-      Alert.alert('Không tìm được địa chỉ', 'Thử nhập địa chỉ chi tiết hơn.');
+      Alert.alert(
+        'Không tìm được địa chỉ',
+        err.response?.data?.error || 'Thử nhập địa chỉ chi tiết hơn.'
+      );
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSelectGeocodeCandidate = (candidate) => {
+    setConfirmData({ ...candidate, source: 'manual' });
   };
 
   const handleConfirmAddress = async (confirmed) => {
@@ -89,6 +108,7 @@ export default function LocationInputScreen({ route, navigation }) {
           groupId,
           lat: confirmData.lat,
           lng: confirmData.lng,
+          travelMode,
         });
       } else {
         await confirmManualLocation(token, {
@@ -96,6 +116,7 @@ export default function LocationInputScreen({ route, navigation }) {
           lat: confirmData.lat,
           lng: confirmData.lng,
           address: addressText,
+          travelMode,
         });
       }
       Alert.alert('Thành công', 'Đã lưu vị trí!', [
@@ -144,6 +165,38 @@ export default function LocationInputScreen({ route, navigation }) {
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>Chia sẻ vị trí của bạn</Text>
       <Text style={styles.subtitle}>Chọn cách bạn muốn cho biết mình đang ở đâu</Text>
+
+      <View style={styles.travelModeSection}>
+        <Text style={styles.travelModeHeading}>Phương tiện bạn sẽ đi</Text>
+        <View style={styles.travelModeOptions}>
+          {TRAVEL_MODES.map((option) => {
+            const selected = travelMode === option.id;
+            return (
+              <TouchableOpacity
+                key={option.id}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+                style={[
+                  styles.travelModeOption,
+                  selected && styles.travelModeOptionSelected,
+                ]}
+                onPress={() => setTravelMode(option.id)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.travelModeIcon}>{option.icon}</Text>
+                <Text
+                  style={[
+                    styles.travelModeLabel,
+                    selected && styles.travelModeLabelSelected,
+                  ]}
+                >
+                  {option.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
 
       {mode === null && (
         <View style={styles.choiceStack}>
@@ -206,7 +259,10 @@ export default function LocationInputScreen({ route, navigation }) {
             placeholder="Ví dụ: 25 Trần Duy Hưng, Cầu Giấy, Hà Nội"
             placeholderTextColor={colors.textSecondary}
             value={addressText}
-            onChangeText={setAddressText}
+            onChangeText={(value) => {
+              setAddressText(value);
+              setGeocodeCandidates([]);
+            }}
           />
           <TouchableOpacity
             style={styles.primaryButton}
@@ -219,6 +275,26 @@ export default function LocationInputScreen({ route, navigation }) {
           <TouchableOpacity onPress={() => setMode(null)} style={styles.backRow}>
             <Text style={styles.backText}>← Chọn cách khác</Text>
           </TouchableOpacity>
+          {geocodeCandidates.length > 0 && (
+            <View style={styles.candidateList}>
+              <Text style={styles.candidateHeading}>Chọn đúng vị trí trong các kết quả:</Text>
+              {geocodeCandidates.map((candidate, index) => (
+                <TouchableOpacity
+                  key={`${candidate.lat},${candidate.lng},${index}`}
+                  accessibilityRole="button"
+                  style={styles.candidateCard}
+                  onPress={() => handleSelectGeocodeCandidate(candidate)}
+                  activeOpacity={0.8}
+                >
+                  <View style={styles.candidateNumber}>
+                    <Text style={styles.candidateNumberText}>{index + 1}</Text>
+                  </View>
+                  <Text style={styles.candidateAddress}>{candidate.matchedAddress}</Text>
+                  <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+                </TouchableOpacity>
+              ))}
+            </View>
+          )}
         </View>
       )}
     </ScrollView>
@@ -241,6 +317,49 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginTop: spacing.xs,
     marginBottom: spacing.lg,
+  },
+  travelModeSection: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+  },
+  travelModeHeading: {
+    ...typography.body,
+    fontSize: 13,
+    fontWeight: '800',
+    marginBottom: spacing.sm,
+  },
+  travelModeOptions: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+  },
+  travelModeOption: {
+    flex: 1,
+    minHeight: 72,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.xs,
+  },
+  travelModeOptionSelected: {
+    backgroundColor: '#FCE9E3',
+    borderColor: colors.primary,
+  },
+  travelModeIcon: {
+    fontSize: 21,
+    marginBottom: 3,
+  },
+  travelModeLabel: {
+    color: colors.textSecondary,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  travelModeLabelSelected: {
+    color: colors.primary,
   },
   choiceStack: {
     gap: spacing.md,
@@ -292,6 +411,43 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: colors.textPrimary,
     marginBottom: spacing.md,
+  },
+  candidateList: {
+    marginTop: spacing.lg,
+    gap: spacing.sm,
+  },
+  candidateHeading: {
+    ...typography.body,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  candidateCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.sm,
+    padding: spacing.sm,
+  },
+  candidateNumber: {
+    width: 26,
+    height: 26,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  candidateNumberText: {
+    color: colors.primary,
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  candidateAddress: {
+    ...typography.subtitle,
+    flex: 1,
+    lineHeight: 18,
   },
   primaryButton: {
     backgroundColor: colors.primary,
