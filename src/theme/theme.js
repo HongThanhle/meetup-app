@@ -1,18 +1,24 @@
 // Bảng màu đô thị: xanh ngọc cho hành động, san hô cho điểm nhấn.
 export const colors = {
-  background: '#F3F7F5',
+  background: '#F6F7F2',
   surface: '#FFFFFF',
-  surfaceMuted: '#E7EFEB',
+  surfaceMuted: '#E9F1EC',
 
   textPrimary: '#18312C',
-  textSecondary: '#526761',
+  textSecondary: '#536A63',
 
   primary: '#146356',
   accent: '#E76F51',
+  accentText: '#A94732',
   success: '#2E7D62',
   danger: '#B4473F',
 
-  border: '#D6E2DD',
+  border: '#D8E4DD',
+  primarySoft: '#E5F1EC',
+  accentSoft: '#FCE9E3',
+  sunshine: '#F5C85B',
+  sunshineSoft: '#FFF4D8',
+  skySoft: '#E8EFF9',
 };
 
 export const spacing = {

@@ -1,11 +1,15 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect } from 'react';
 import {
+  AccessibilityInfo,
+  Animated,
   View,
   Text,
+  Image,
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
   FlatList,
+  ScrollView,
   Alert,
   Linking,
   RefreshControl,
@@ -39,6 +43,149 @@ function formatTravelDuration(durationSeconds) {
   return `~${Math.max(1, Math.round(durationSeconds / 60))} phút`;
 }
 
+function AnimatedVoterChip({ name, voterId, index, reduceMotion }) {
+  const entrance = useRef(new Animated.Value(reduceMotion ? 1 : 0)).current;
+  useEffect(() => {
+    if (reduceMotion) {
+      entrance.setValue(1);
+      return undefined;
+    }
+    entrance.setValue(0);
+    const animation = Animated.parallel([
+      Animated.timing(entrance, {
+        toValue: 1,
+        duration: 170,
+        delay: Math.min(index, 5) * 26,
+        useNativeDriver: true,
+      }),
+    ]);
+    animation.start();
+    return () => animation.stop();
+  }, [entrance, index, reduceMotion, voterId]);
+
+  const initials = String(name || '?').trim().split(/\s+/).slice(-2).map((part) => part[0]).join('').toUpperCase();
+  return (
+    <Animated.View style={{ opacity: entrance, transform: [{ translateY: entrance.interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] }}>
+      <View style={styles.voterChip}>
+        <View style={styles.voterAvatar}>
+          <Text style={styles.voterAvatarText}>{initials || '?'}</Text>
+        </View>
+        <Text style={styles.voterName} numberOfLines={1}>{name}</Text>
+      </View>
+    </Animated.View>
+  );
+}
+
+function AnimatedVoteButton({ children, style, onPress, disabled, accessibilityLabel, feedbackToken, reduceMotion }) {
+  const scale = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    if (!feedbackToken || reduceMotion) {
+      scale.setValue(1);
+      return undefined;
+    }
+    const animation = Animated.sequence([
+      Animated.timing(scale, { toValue: 0.94, duration: 80, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 1, stiffness: 420, damping: 22, mass: 0.6, useNativeDriver: true }),
+    ]);
+    animation.start();
+    return () => animation.stop();
+  }, [feedbackToken, reduceMotion, scale]);
+
+  const animatePress = (toValue) => {
+    if (reduceMotion) return;
+    Animated.spring(scale, { toValue, stiffness: 420, damping: 28, mass: 0.6, useNativeDriver: true }).start();
+  };
+
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        style={style}
+        onPress={onPress}
+        onPressIn={() => animatePress(0.97)}
+        onPressOut={() => animatePress(1)}
+        disabled={disabled}
+        activeOpacity={1}
+      >
+        {children}
+      </TouchableOpacity>
+    </Animated.View>
+  );
+}
+
+function getPlaceTypeIcon(type = '') {
+  if (/cafe|coffee|cà phê/i.test(type)) return 'cafe-outline';
+  if (/restaurant|food|nhà hàng|ăn|bánh|kem/i.test(type)) return 'restaurant-outline';
+  if (/cinema|movie|phim/i.test(type)) return 'film-outline';
+  return 'location-outline';
+}
+
+const PLACE_ICON_VARIANTS = {
+  cafe: [
+    ['cafe-outline', '☕'], ['ice-cream-outline', '🍦'], ['storefront-outline', '🧋'],
+    ['leaf-outline', '🍵'], ['flower-outline', '🌸'], ['beer-outline', '🥤'],
+    ['wine-outline', '🍷'], ['fast-food-outline', '🥪'], ['pizza-outline', '🍕'],
+    ['nutrition-outline', '🥗'],
+  ],
+  food: [
+    ['restaurant-outline', '🍽'], ['fast-food-outline', '🍔'], ['pizza-outline', '🍕'],
+    ['nutrition-outline', '🥗'], ['fish-outline', '🐟'], ['flame-outline', '🔥'],
+    ['basket-outline', '🧺'], ['beer-outline', '🍻'], ['wine-outline', '🍷'],
+    ['ice-cream-outline', '🍨'],
+  ],
+  movie: [
+    ['film-outline', '🎬'], ['ticket-outline', '🎟'], ['videocam-outline', '📽'],
+    ['tv-outline', '📺'], ['sparkles-outline', '✨'],
+  ],
+  other: [
+    ['location-outline', '📍'], ['compass-outline', '🧭'], ['map-outline', '🗺'],
+    ['business-outline', '🏛'], ['navigate-outline', '🧭'], ['earth-outline', '🌐'],
+  ],
+};
+
+function getPlaceFamily(type = '') {
+  if (/cafe|coffee|cà phê/i.test(type)) return 'cafe';
+  if (/cinema|movie|phim/i.test(type)) return 'movie';
+  if (/restaurant|food|nhà hàng|ăn|bánh|kem/i.test(type)) return 'food';
+  return 'other';
+}
+
+function createPlaceIconAssignments(places) {
+  const usedIcons = new Set();
+  const usedSymbols = new Set();
+  const fallbackVariants = Object.values(PLACE_ICON_VARIANTS).flat();
+  const assignments = {};
+  places.forEach((place) => {
+    const family = getPlaceFamily(place.type);
+    const candidates = [...PLACE_ICON_VARIANTS[family], ...fallbackVariants];
+    const variant = candidates.find(([icon, symbol]) => !usedIcons.has(icon) && !usedSymbols.has(symbol));
+    if (!variant) return;
+    usedIcons.add(variant[0]);
+    usedSymbols.add(variant[1]);
+    assignments[String(place.id)] = { icon: variant[0], symbol: variant[1] };
+  });
+  return assignments;
+}
+
+function PlaceThumbnail({ imageUrl, type, iconName }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <View style={styles.placeThumbnail}>
+      {imageUrl && !failed ? (
+        <>
+          <Image source={{ uri: imageUrl }} style={styles.placeThumbnailImage} onError={() => setFailed(true)} />
+          <View style={styles.placePhotoGlyph}>
+            <Ionicons name={iconName || getPlaceTypeIcon(type)} size={11} color={colors.primary} />
+          </View>
+        </>
+      ) : (
+        <Ionicons name={iconName || getPlaceTypeIcon(type)} size={20} color={colors.primary} />
+      )}
+    </View>
+  );
+}
+
 const serializeForHtml = (value) => JSON.stringify(value)
   .replace(/</g, '\\u003c')
   .replace(/\u2028/g, '\\u2028')
@@ -52,6 +199,8 @@ function createMapHtml(data) {
       id: String(place.id),
       name: place.name,
       address: place.address || '',
+      type: place.type || '',
+      markerSymbol: data.iconAssignments?.[String(place.id)]?.symbol || String(index + 1),
       lat: place.lat,
       lng: place.lng,
       rank: index + 1,
@@ -72,15 +221,31 @@ function createMapHtml(data) {
         background: rgba(255, 255, 255, .78) !important;
       }
       .place-pin {
-        width: 24px; height: 24px; border: 2px solid white; border-radius: 50%;
-        background: #be6a43; color: white; display: flex; align-items: center;
+        min-width: 28px; height: 28px; padding: 0 3px; border: 2px solid white; border-radius: 50%;
+        background: #E76F51; color: white; display: flex; align-items: center;
         justify-content: center; font: 700 12px sans-serif; box-shadow: 0 2px 5px #0005;
+        transition: background-color 180ms ease, transform 180ms ease;
+        animation: place-pin-enter 250ms cubic-bezier(.2, .8, .2, 1) both;
+        animation-delay: var(--pin-delay, 0ms);
       }
-      .place-pin.selected { background: #4a3428; transform: scale(1.2); }
+      @keyframes place-pin-enter { 0% { transform: scale(.55); opacity: .4; } 70% { transform: scale(1.16); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+      .place-pin.selected {
+        background: #146356; transform: scale(1.2);
+        animation: place-pin-pop 220ms cubic-bezier(.2, .8, .2, 1) both;
+        animation-delay: 0ms;
+      }
+      @keyframes place-pin-pop {
+        0% { transform: scale(.82); }
+        72% { transform: scale(1.28); }
+        100% { transform: scale(1.2); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .place-pin, .place-pin.selected { transition: none; animation: none; }
+      }
       .place-cluster {
         display: flex; align-items: center; justify-content: center; width: 42px; height: 42px;
         border: 3px solid rgba(190, 106, 67, .28); border-radius: 50%;
-        background: #be6a43; color: #fff; font: 700 13px sans-serif;
+        background: #E76F51; color: #fff; font: 700 13px sans-serif;
         box-shadow: 0 2px 7px #0004;
       }
       .center-pin {
@@ -90,7 +255,7 @@ function createMapHtml(data) {
       #map-error {
         display: none; position: absolute; z-index: 1000; bottom: 8px; left: 8px; right: 8px;
         padding: 8px 12px; border: 1px solid #e8ded2; border-radius: 10px;
-        background: rgba(255, 255, 255, .96); color: #4a3428;
+        background: rgba(255, 255, 255, .96); color: #18312C;
         font: 12px/1.4 sans-serif; text-align: center; box-shadow: 0 2px 8px #0002;
       }
     </style>
@@ -158,7 +323,7 @@ function createMapHtml(data) {
         let tileLoadTimer;
         const createPlaceIcon = (place, selected = false) => L.divIcon({
           className: '',
-          html: '<div class="place-pin' + (selected ? ' selected' : '') + '">' + place.rank + '</div>',
+          html: '<div class="place-pin' + (selected ? ' selected' : '') + '" style="--pin-delay:' + Math.min(place.rank * 28, 280) + 'ms">' + place.markerSymbol + '</div>',
           iconSize: [28, 28],
           iconAnchor: [14, 14],
         });
@@ -345,6 +510,7 @@ function createMapHtml(data) {
           selectedRouteOutline.setLatLngs([]);
           selectedRouteLine.setLatLngs([]);
         };
+        setTimeout(() => sendRouteStatus({ type: 'map-ready' }), 0);
       } else {
         document.getElementById('map-error').style.display = 'block';
       }
@@ -353,9 +519,9 @@ function createMapHtml(data) {
 </html>`;
 }
 
-export default function SuggestionScreen({ route }) {
+export default function SuggestionScreen({ route, navigation }) {
   const { groupId } = route.params;
-  const { token, user } = useAuth();
+  const { token, user, socket } = useAuth();
   const [data, setData] = useState(null);
   const dataRef = useRef(null);
   const [loading, setLoading] = useState(false);
@@ -368,7 +534,6 @@ export default function SuggestionScreen({ route }) {
   const [routeLoading, setRouteLoading] = useState(false);
   const [routeError, setRouteError] = useState(null);
   const [routeRendered, setRouteRendered] = useState(false);
-  const [mapReady, setMapReady] = useState(false);
   const [voteData, setVoteData] = useState(null);
   const [draftPlaceCategories, setDraftPlaceCategories] = useState(null);
   const [placeCategoriesLocked, setPlaceCategoriesLocked] = useState(false);
@@ -376,11 +541,19 @@ export default function SuggestionScreen({ route }) {
   const [savingCategories, setSavingCategories] = useState(false);
   const [voting, setVoting] = useState(false);
   const [finalizingPlaceId, setFinalizingPlaceId] = useState(null);
+  const [reduceMotion, setReduceMotion] = useState(false);
+  const [voteFeedback, setVoteFeedback] = useState(null);
   const [centroidAddress, setCentroidAddress] = useState(null);
   const selectedRouteRef = useRef(null);
   const mapRef = useRef(null);
+  const mapReadyRef = useRef(false);
   const routeRequestRef = useRef(0);
+  const voteFeedbackTokenRef = useRef(0);
   const suggestions = data?.suggestions || EMPTY_SUGGESTIONS;
+  const placeIconAssignments = useMemo(
+    () => createPlaceIconAssignments(suggestions),
+    [suggestions]
+  );
   const suggestionTypes = useMemo(
     () => [...new Set(suggestions.map((place) => place.type).filter(Boolean))],
     [suggestions]
@@ -391,24 +564,42 @@ export default function SuggestionScreen({ route }) {
       : suggestions.filter((place) => place.type === selectedSuggestionType),
     [selectedSuggestionType, suggestions]
   );
+  const currentSearchRadius = data?.searchRadiusMeters || 1500;
+  const nextSearchRadius = currentSearchRadius < 3000
+    ? 3000
+    : currentSearchRadius < 5000 ? 5000 : null;
   const mapHtml = useMemo(
-    () => (data ? createMapHtml({ ...data, suggestions: filteredSuggestions }) : ''),
-    [data, filteredSuggestions]
+    () => (data ? createMapHtml({ ...data, suggestions: filteredSuggestions, iconAssignments: placeIconAssignments }) : ''),
+    [data, filteredSuggestions, placeIconAssignments]
   );
   const mapSource = useMemo(() => ({
     html: mapHtml,
     baseUrl: 'https://www.openstreetmap.org/',
   }), [mapHtml]);
 
-  const fetchSuggestions = useCallback(async () => {
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => {
+        if (mounted) setReduceMotion(enabled);
+      })
+      .catch(() => {});
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => {
+      mounted = false;
+      subscription.remove();
+    };
+  }, []);
+
+  const fetchSuggestions = useCallback(async (radiusMeters) => {
     if (dataRef.current) {
       setRefreshing(true);
     } else {
       setLoading(true);
     }
-    setMapReady(false);
+    mapReadyRef.current = false;
     try {
-      const result = await getSuggestions(token, groupId);
+      const result = await getSuggestions(token, groupId, radiusMeters);
       dataRef.current = result;
       setData(result);
       setDraftPlaceCategories(result.placeCategories || []);
@@ -443,10 +634,24 @@ export default function SuggestionScreen({ route }) {
   useFocusEffect(
     useCallback(() => {
       fetchVoteResults();
-      const interval = setInterval(fetchVoteResults, 4000);
+      const interval = setInterval(fetchVoteResults, 30000);
       return () => clearInterval(interval);
     }, [fetchVoteResults])
   );
+
+  useEffect(() => {
+    if (!socket) return undefined;
+    const onGroupUpdated = (update) => {
+      if (String(update?.groupId) !== String(groupId)) return;
+      if (update.reason === 'vote' || update.reason === 'finalized') fetchVoteResults();
+      if (['location', 'categories', 'member_joined', 'member_left'].includes(update.reason)) {
+        fetchSuggestions();
+        fetchVoteResults();
+      }
+    };
+    socket.on('group:updated', onGroupUpdated);
+    return () => socket.off('group:updated', onGroupUpdated);
+  }, [socket, groupId, fetchSuggestions, fetchVoteResults]);
 
   useEffect(() => {
     if (placeCategoriesLocked && data?.placeCategories) {
@@ -481,7 +686,7 @@ export default function SuggestionScreen({ route }) {
     }
     setSelectedPlaceId(placeId);
     loadRouteForPlace(placeId);
-    if (mapReady) {
+    if (mapReadyRef.current) {
       mapRef.current?.injectJavaScript(`window.selectPlace && window.selectPlace(${serializeForHtml(placeId)}, false); true;`);
     }
   };
@@ -540,7 +745,7 @@ export default function SuggestionScreen({ route }) {
         travelMode: routeResult.travelMode,
       });
       setRouteLoading(false);
-      if (mapReady) {
+      if (mapReadyRef.current) {
         mapRef.current?.injectJavaScript(
           `if (window.showRoute) { window.showRoute(${serializeForHtml(placeId)}, ${coordinates}); } else if (window.ReactNativeWebView) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'route-render-error', id: ${serializeForHtml(placeId)}, reason: 'Bản đồ chưa sẵn sàng để vẽ tuyến.' })); } true;`
         );
@@ -564,6 +769,29 @@ export default function SuggestionScreen({ route }) {
   const handleMapMessage = (event) => {
     try {
       const message = JSON.parse(event.nativeEvent.data);
+      if (message.type === 'map-ready') {
+        mapReadyRef.current = true;
+        if (selectedPlaceId) {
+          mapRef.current?.injectJavaScript(
+            `window.selectPlace && window.selectPlace(${serializeForHtml(selectedPlaceId)}, false); true;`
+          );
+        }
+        if (selectedRouteRef.current) {
+          const { placeId, coordinates } = selectedRouteRef.current;
+          mapRef.current?.injectJavaScript(
+            `window.showRoute && window.showRoute(${serializeForHtml(placeId)}, ${coordinates}); true;`
+          );
+        }
+        return;
+      }
+      if (message.type === 'map-init-error') {
+        mapReadyRef.current = false;
+        if (selectedPlaceId) {
+          setRouteRendered(false);
+          setRouteError(message.reason || 'Bản đồ chưa sẵn sàng để vẽ tuyến.');
+        }
+        return;
+      }
       if (message.type === 'route-rendered') {
         if (String(message.id) === selectedPlaceId) {
           setRouteRendered(true);
@@ -609,6 +837,8 @@ export default function SuggestionScreen({ route }) {
       });
       setVoteData(result);
       setPlaceCategoriesLocked(Boolean(result.placeCategoriesLocked));
+      voteFeedbackTokenRef.current += 1;
+      setVoteFeedback({ placeId: String(place.id), token: voteFeedbackTokenRef.current });
     } catch (err) {
       Alert.alert('Lỗi', err.response?.data?.error || 'Không thể bình chọn, vui lòng thử lại.');
     } finally {
@@ -768,7 +998,7 @@ export default function SuggestionScreen({ route }) {
   return (
     <View style={styles.container}>
       {data && (
-        <View style={[styles.mapCard, styles.stickyMapCard, shadow]}>
+        <View style={[styles.mapCard, shadow]}>
           <WebView
             ref={mapRef}
             style={styles.map}
@@ -778,64 +1008,72 @@ export default function SuggestionScreen({ route }) {
             domStorageEnabled
             nestedScrollEnabled
             onLoadStart={() => {
-              setMapReady(false);
+              mapReadyRef.current = false;
               setRouteRendered(false);
             }}
             onLoadEnd={() => {
-              setMapReady(true);
-              if (selectedPlaceId) {
-                mapRef.current?.injectJavaScript(`window.selectPlace && window.selectPlace(${serializeForHtml(selectedPlaceId)}, false); true;`);
-              }
-              if (selectedRouteRef.current) {
-                const { placeId, coordinates } = selectedRouteRef.current;
-                mapRef.current?.injectJavaScript(
-                  `if (window.showRoute) { window.showRoute(${serializeForHtml(placeId)}, ${coordinates}); } else if (window.ReactNativeWebView) { window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'route-render-error', id: ${serializeForHtml(placeId)}, reason: 'Không tải được chức năng vẽ tuyến của bản đồ.' })); } true;`
-                );
-              }
+              mapRef.current?.injectJavaScript(`
+                (function notifyMapReady(attempt) {
+                  if (typeof window.showRoute === 'function' && window.ReactNativeWebView) {
+                    window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'map-ready' }));
+                    return;
+                  }
+                  if (attempt < 20) {
+                    setTimeout(function () { notifyMapReady(attempt + 1); }, 100);
+                    return;
+                  }
+                  if (window.ReactNativeWebView) {
+                    window.ReactNativeWebView.postMessage(JSON.stringify({
+                      type: 'map-init-error',
+                      reason: 'Bản đồ chưa tải xong chức năng vẽ tuyến. Hãy thử tải lại gợi ý.',
+                    }));
+                  }
+                })(0);
+                true;
+              `);
             }}
             onMessage={handleMapMessage}
             onError={() => Alert.alert('Lỗi bản đồ', 'Không tải được bản đồ. Kiểm tra kết nối Internet và thử lại.')}
           />
-          {selectedPlaceId && (routeLoading || routeError || selectedRouteSummary) && (
-            <View style={[styles.routeSummary, routeError && styles.routeSummaryError]}>
-              {routeLoading ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : (
-                <Ionicons
-                  name={routeError ? 'alert-circle-outline' : 'navigate-outline'}
-                  size={16}
-                  color={routeError ? colors.danger : colors.primary}
-                />
-              )}
-              <View style={styles.routeSummaryCopy}>
-                {routeError ? (
-                  <Text style={styles.routeSummaryErrorText}>{routeError}</Text>
-                ) : routeLoading ? (
-                  <Text style={styles.routeSummaryText}>Đang tìm tuyến đường...</Text>
-                ) : selectedRouteSummary ? (
-                  <>
-                    <Text style={styles.routeSummaryText}>
-                      {getTravelModeLabel(selectedRouteSummary.travelMode)}
-                      {selectedRouteSummary.travelMode === 'drive-fallback' ? ' · tuyến dự phòng' : ''}
-                      {' · '}{(selectedRouteSummary.distanceMeters / 1000).toFixed(1)} km
-                      {' · '}~{Math.max(1, Math.round(selectedRouteSummary.durationSeconds / 60))} phút
-                    </Text>
-                    <Text style={styles.routeSummaryNote}>
-                      {routeRendered
-                        ? 'Ước tính theo tuyến đường · không gồm giao thông trực tiếp'
-                        : 'Đã tìm thấy tuyến · đang hiển thị trên bản đồ'}
-                    </Text>
-                  </>
-                ) : null}
-              </View>
-            </View>
+        </View>
+      )}
+
+      {data && selectedPlaceId && (routeLoading || routeError || selectedRouteSummary) && (
+        <View style={[styles.routeSummary, routeError && styles.routeSummaryError]}>
+          {routeLoading ? (
+            <ActivityIndicator size="small" color={colors.primary} />
+          ) : (
+            <Ionicons
+              name={routeError ? 'alert-circle-outline' : 'navigate-outline'}
+              size={16}
+              color={routeError ? colors.danger : colors.primary}
+            />
           )}
+          <View style={styles.routeSummaryCopy}>
+            {routeError ? (
+              <Text style={styles.routeSummaryErrorText}>{routeError}</Text>
+            ) : routeLoading ? (
+              <Text style={styles.routeSummaryText}>Đang tìm tuyến đường...</Text>
+            ) : selectedRouteSummary ? (
+              <>
+                <Text style={styles.routeSummaryText}>
+                  {getTravelModeLabel(selectedRouteSummary.travelMode)}
+                  {selectedRouteSummary.travelMode === 'drive-fallback' ? ' · tuyến dự phòng' : ''}
+                  {' · '}{(selectedRouteSummary.distanceMeters / 1000).toFixed(1)} km
+                  {' · '}~{Math.max(1, Math.round(selectedRouteSummary.durationSeconds / 60))} phút
+                </Text>
+                <Text style={styles.routeSummaryNote}>
+                  {routeRendered ? 'Tuyến đường đang hiển thị trên bản đồ' : 'Đang tải tuyến lên bản đồ...'}
+                </Text>
+              </>
+            ) : null}
+          </View>
         </View>
       )}
 
       <FlatList
         data={visibleSuggestions}
-        extraData={[voteData, selectedPlaceId, voting, finalizingPlaceId]}
+        extraData={[voteData, selectedPlaceId, voting, finalizingPlaceId, voteFeedback, reduceMotion]}
         keyExtractor={(item) => String(item.id)}
         style={styles.suggestionsList}
         contentContainerStyle={styles.suggestionsListContent}
@@ -1003,19 +1241,37 @@ export default function SuggestionScreen({ route }) {
 
             {!loading && !data && suggestionsError && (
               <View style={styles.errorBlock}>
-                <Ionicons name="cloud-offline-outline" size={40} color={colors.danger} />
-                <Text style={styles.errorTitle}>Chưa tải được gợi ý</Text>
+                <View style={[styles.emptyIllustration, suggestionsError.includes('Chưa đủ vị trí') && styles.emptyIllustrationWarm]}>
+                  <Ionicons
+                    name={suggestionsError.includes('Chưa đủ vị trí') ? 'people-outline' : 'cloud-offline-outline'}
+                    size={27}
+                    color={suggestionsError.includes('Chưa đủ vị trí') ? colors.accent : colors.danger}
+                  />
+                </View>
+                <Text style={styles.errorTitle}>
+                  {suggestionsError.includes('Chưa đủ vị trí') ? 'Cần thêm vị trí thành viên' : 'Chưa tải được gợi ý'}
+                </Text>
                 <Text style={styles.errorText}>{suggestionsError}</Text>
-                <TouchableOpacity style={styles.retryButton} onPress={fetchSuggestions} activeOpacity={0.85}>
-                  <Ionicons name="refresh" size={16} color={colors.primary} />
-                  <Text style={styles.retryText}>Thử lại</Text>
+                <TouchableOpacity
+                  style={styles.retryButton}
+                  onPress={() => (suggestionsError.includes('Chưa đủ vị trí') ? navigation.goBack() : fetchSuggestions())}
+                  activeOpacity={0.85}
+                >
+                  <Ionicons
+                    name={suggestionsError.includes('Chưa đủ vị trí') ? 'arrow-back' : 'refresh'}
+                    size={16}
+                    color={colors.primary}
+                  />
+                  <Text style={styles.retryText}>
+                    {suggestionsError.includes('Chưa đủ vị trí') ? 'Về nhóm để nhắc mọi người' : 'Thử lại'}
+                  </Text>
                 </TouchableOpacity>
               </View>
             )}
 
             {data && (
               <>
-                <View style={[styles.centroidCard, shadow]}>
+                <View style={styles.centroidCard}>
                   <View style={styles.centroidIcon}>
                     <Ionicons name="locate" size={19} color={colors.accent} />
                   </View>
@@ -1023,12 +1279,6 @@ export default function SuggestionScreen({ route }) {
                     <Text style={styles.centroidLabel}>ĐIỂM TRUNG TÂM</Text>
                     <Text style={styles.centroidValue} numberOfLines={2}>
                       {centroidAddress || `${data.centroid.lat.toFixed(5)}, ${data.centroid.lng.toFixed(5)}`}
-                    </Text>
-                    <Text style={styles.centroidComparison}>
-                      Tâm hình học Weiszfeld
-                      {data.arithmeticCentroid
-                        ? ` · Trung bình tọa độ: ${data.arithmeticCentroid.lat.toFixed(4)}, ${data.arithmeticCentroid.lng.toFixed(4)}`
-                        : ''}
                     </Text>
                   </View>
                 </View>
@@ -1038,15 +1288,16 @@ export default function SuggestionScreen({ route }) {
                   <Text style={styles.suggestionsCount}>{filteredSuggestions.length}</Text>
                 </View>
                 <Text style={styles.searchRadiusHint}>
-                  Tìm quanh điểm trung tâm trong bán kính {(data.searchRadiusMeters || 1500) / 1000} km.
-                </Text>
-                <Text style={styles.searchRadiusHint}>
-                  Danh sách xếp từ gần đến xa theo khoảng cách từ tâm hình học; ETA từng người để bạn so sánh thêm.
+                  Trong {(data.searchRadiusMeters || 1500) / 1000} km · chạm địa điểm để xem đường đi.
                 </Text>
                 {suggestionTypes.length > 0 && (
                   <View style={styles.quickFilterSection}>
-                    <Text style={styles.quickFilterLabel}>Lọc nhanh theo loại</Text>
-                    <View style={styles.quickFilterOptions}>
+                    <ScrollView
+                      horizontal
+                      nestedScrollEnabled
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.quickFilterOptions}
+                    >
                       <TouchableOpacity
                         accessibilityRole="button"
                         accessibilityState={{ selected: selectedSuggestionType === 'all' }}
@@ -1056,6 +1307,7 @@ export default function SuggestionScreen({ route }) {
                         ]}
                         onPress={() => selectSuggestionType('all')}
                       >
+                        <Ionicons name="apps-outline" size={14} color={selectedSuggestionType === 'all' ? '#fff' : colors.textSecondary} />
                         <Text style={[
                           styles.quickFilterText,
                           selectedSuggestionType === 'all' && styles.quickFilterTextActive,
@@ -1077,6 +1329,7 @@ export default function SuggestionScreen({ route }) {
                             ]}
                             onPress={() => selectSuggestionType(type)}
                           >
+                            <Ionicons name={getPlaceTypeIcon(type)} size={14} color={isSelected ? '#fff' : colors.textSecondary} />
                             <Text style={[
                               styles.quickFilterText,
                               isSelected && styles.quickFilterTextActive,
@@ -1086,13 +1339,8 @@ export default function SuggestionScreen({ route }) {
                           </TouchableOpacity>
                         );
                       })}
-                    </View>
+                    </ScrollView>
                   </View>
-                )}
-                {!voteData?.finalizedPlace && (
-                  <Text style={styles.voteHint}>
-                    Bạn có thể đổi hoặc bỏ phiếu cho đến khi trưởng nhóm chốt điểm hẹn.
-                  </Text>
                 )}
               </>
             )}
@@ -1105,89 +1353,112 @@ export default function SuggestionScreen({ route }) {
           const isMyVote = Boolean(myUserId && voteEntry?.voterIds?.includes(String(myUserId)));
           const isFinalized = !!voteData?.finalizedPlace;
           const isWinner = voteData?.finalizedPlace?.placeId === String(item.id);
-          const visibleVoterNames = voterNames.slice(0, 3).join(', ');
-          const additionalVoterCount = voterNames.length - 3;
 
           return (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityState={{ selected: String(item.id) === selectedPlaceId }}
-              activeOpacity={0.8}
-              onPress={() => selectPlace(item)}
+            <View
               style={[
                 styles.placeRow,
-                shadow,
                 String(item.id) === selectedPlaceId && styles.selectedPlaceRow,
                 isWinner && styles.winnerPlaceRow,
               ]}
             >
-              <View style={styles.rankBadge}>
-                <Text style={styles.rankText}>{index + 1}</Text>
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.placeName} numberOfLines={1}>{item.name}</Text>
-                <Text style={styles.placeType}>{item.type}</Text>
-                {Array.isArray(item.travelTimes) && (
-                  <View style={styles.travelTimeList}>
-                    {item.travelTimes.map((travelTime) => (
-                      <Text
-                        key={travelTime.userId}
-                        style={styles.travelTimeText}
-                        numberOfLines={1}
-                      >
-                        {travelTime.name}: {Number.isFinite(travelTime.durationSeconds)
-                          ? formatTravelDuration(travelTime.durationSeconds)
-                          : 'Không tìm thấy tuyến'}
-                        {' · '}{getTravelModeLabel(travelTime.travelMode)}
-                      </Text>
-                    ))}
-                  </View>
-                )}
-                {isWinner && (
-                  <View style={styles.winnerBadge}>
-                    <Ionicons name="checkmark-circle" size={13} color={colors.success} />
-                    <Text style={styles.winnerBadgeText}>Điểm hẹn đã chốt</Text>
-                  </View>
-                )}
+              <View style={styles.placeTopRow}>
                 <TouchableOpacity
-                  style={styles.mapsLink}
-                  onPress={() => handleViewOnGoogleMaps(item)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: String(item.id) === selectedPlaceId }}
+                  accessibilityLabel={`Chọn ${item.name}, ${item.distance.toFixed(2)} km`}
+                  activeOpacity={0.82}
+                  onPress={() => selectPlace(item)}
+                  style={styles.placeMain}
                 >
-                  <Ionicons name="image-outline" size={14} color={colors.primary} />
-                  <Text style={styles.mapsLinkText}>Xem ảnh & review</Text>
-                </TouchableOpacity>
-                {voteCount > 0 && (
-                  <View>
-                    <Text style={styles.voteCountText}>
-                      <Ionicons name="people" size={12} color={colors.accent} /> {voteCount} lượt bình chọn
-                    </Text>
-                    {voterNames.length > 0 && (
-                      <Text style={styles.voterNamesText} numberOfLines={2}>
-                        Đã chọn: {visibleVoterNames}
-                        {additionalVoterCount > 0 ? ` và ${additionalVoterCount} người khác` : ''}
-                      </Text>
-                    )}
+                  <PlaceThumbnail
+                    imageUrl={item.imageUrl}
+                    type={item.type}
+                    iconName={placeIconAssignments[String(item.id)]?.icon}
+                  />
+                  <View style={styles.placeCopy}>
+                    <Text style={styles.placeName} numberOfLines={1}>{item.name}</Text>
+                    <Text style={styles.placeType} numberOfLines={1}>{item.type}</Text>
                   </View>
-                )}
-              </View>
-              <View style={{ alignItems: 'center', gap: 6 }}>
+                </TouchableOpacity>
                 <View style={styles.distancePill}>
                   <Text style={styles.distanceText}>{item.distance.toFixed(2)} km</Text>
                 </View>
-                <TouchableOpacity
-                  style={styles.voteButton}
+              </View>
+              {String(item.id) === selectedPlaceId && (
+                <View style={styles.selectedRouteBadge}>
+                  <Ionicons name="navigate" size={12} color={colors.primary} />
+                  <Text style={styles.selectedRouteBadgeText}>
+                    {routeLoading ? 'Đang tìm tuyến' : routeError ? 'Đã chọn · tuyến lỗi' : 'Đang chọn · xem tuyến trên bản đồ'}
+                  </Text>
+                </View>
+              )}
+              {Array.isArray(item.travelTimes) && item.travelTimes.length > 0 && (
+                <View style={styles.travelTimeList}>
+                  {item.travelTimes.map((travelTime) => (
+                    <View key={travelTime.userId} style={styles.travelTimeChip}>
+                      <Ionicons name="person-outline" size={11} color={colors.primary} />
+                      <Text style={styles.travelTimeText} numberOfLines={1}>
+                        {travelTime.name}: {Number.isFinite(travelTime.durationSeconds)
+                          ? formatTravelDuration(travelTime.durationSeconds)
+                          : 'Không tìm thấy tuyến'}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+              {isWinner && (
+                <View style={styles.placeStatusRow}>
+                  <View style={styles.winnerBadge}>
+                    <Ionicons name="checkmark-circle" size={15} color={colors.success} />
+                    <Text style={styles.winnerBadgeText}>Điểm hẹn đã chốt</Text>
+                  </View>
+                </View>
+              )}
+              <View style={styles.voterList}>
+                <View style={styles.voterListHeading}>
+                  <Ionicons name="people" size={16} color={colors.primary} />
+                  <Text style={styles.voterListTitle}>Ai đã chọn quán này</Text>
+                  <View style={styles.voterTotalBadge}>
+                    <Text style={styles.voterTotalText}>{voteCount}</Text>
+                  </View>
+                </View>
+                {voterNames.length > 0 ? (
+                  <View style={styles.voterChipList}>
+                    {voterNames.map((name, voterIndex) => {
+                      const voterId = voteEntry?.voterIds?.[voterIndex];
+                      return (
+                        <AnimatedVoterChip
+                          key={voterId || `${name}-${voterIndex}`}
+                          name={name}
+                          voterId={voterId}
+                          index={voterIndex}
+                          reduceMotion={reduceMotion}
+                        />
+                      );
+                    })}
+                  </View>
+                ) : (
+                  <Text style={styles.noVotersText}>Chưa có thành viên nào bình chọn</Text>
+                )}
+              </View>
+              <View style={styles.placeFooter}>
+                <TouchableOpacity style={styles.mapsLink} onPress={() => handleViewOnGoogleMaps(item)}>
+                  <Ionicons name="open-outline" size={13} color={colors.primary} />
+                  <Text style={styles.mapsLinkText}>Ảnh & review</Text>
+                </TouchableOpacity>
+                <View style={styles.placeActions}>
+                <AnimatedVoteButton
+                  accessibilityLabel={isMyVote ? `Bỏ bình chọn ${item.name}` : `Bình chọn ${item.name}`}
+                  style={[styles.voteButton, isMyVote && styles.voteButtonSelected]}
                   onPress={() => handleVote(item)}
                   disabled={isFinalized || voting}
+                  feedbackToken={voteFeedback?.placeId === String(item.id) ? voteFeedback.token : 0}
+                  reduceMotion={reduceMotion}
                 >
-                  <Ionicons
-                    name={isMyVote ? 'checkmark-circle' : 'checkmark-circle-outline'}
-                    size={24}
-                    color={isMyVote ? colors.success : colors.textSecondary}
-                  />
-                  <Text style={styles.voteButtonLabel}>
-                    {isMyVote ? 'Bỏ bình chọn' : 'Bình chọn'}
-                  </Text>
-                </TouchableOpacity>
+                  <Ionicons name={isMyVote ? 'checkmark-circle' : 'checkmark-circle-outline'} size={18} color="#fff" />
+                  <Text style={styles.voteButtonLabel}>{isMyVote ? 'Đã chọn' : 'Bình chọn'}</Text>
+                </AnimatedVoteButton>
                 {voteData?.canFinalize && !isFinalized && (
                   <TouchableOpacity
                     accessibilityRole="button"
@@ -1202,14 +1473,17 @@ export default function SuggestionScreen({ route }) {
                     )}
                   </TouchableOpacity>
                 )}
+                </View>
               </View>
-            </TouchableOpacity>
+            </View>
           );
         }}
         ListEmptyComponent={(
           data && !loading ? (
             <View style={styles.emptyBlock}>
-              <Ionicons name="search-outline" size={30} color={colors.textSecondary} />
+              <View style={styles.emptyIllustration}>
+                <Ionicons name="search-outline" size={26} color={colors.primary} />
+              </View>
               <Text style={styles.emptyTitle}>
                 {selectedSuggestionType === 'all'
                   ? 'Chưa tìm thấy địa điểm phù hợp'
@@ -1217,9 +1491,37 @@ export default function SuggestionScreen({ route }) {
               </Text>
               <Text style={styles.emptyText}>
                 {selectedSuggestionType === 'all'
-                  ? `Chưa có địa điểm có tên và địa chỉ trong bán kính ${(data?.searchRadiusMeters || 1500) / 1000} km. Thử chọn thêm loại địa điểm hoặc làm mới.`
+                  ? nextSearchRadius
+                    ? `Chưa tìm thấy địa điểm phù hợp trong bán kính ${(currentSearchRadius / 1000).toLocaleString('vi-VN')} km. Bạn có thể giữ loại địa điểm đã chọn và tìm rộng hơn.`
+                    : `Chưa tìm thấy địa điểm phù hợp trong bán kính ${(currentSearchRadius / 1000).toLocaleString('vi-VN')} km. Thử chọn thêm loại địa điểm hoặc kiểm tra lại vị trí nhóm.`
                   : 'Thử chọn loại khác hoặc chuyển về Tất cả để xem các địa điểm khác.'}
               </Text>
+              {selectedSuggestionType === 'all' && nextSearchRadius && (
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  style={styles.expandSearchAction}
+                  onPress={() => fetchSuggestions(nextSearchRadius)}
+                  disabled={loading || refreshing}
+                  activeOpacity={0.86}
+                >
+                  <Ionicons name="expand-outline" size={16} color="#fff" />
+                  <Text style={styles.expandSearchText}>Mở rộng tìm kiếm lên {nextSearchRadius / 1000} km</Text>
+                </TouchableOpacity>
+              )}
+              <TouchableOpacity
+                style={styles.emptyAction}
+                onPress={selectedSuggestionType === 'all' ? fetchSuggestions : () => selectSuggestionType('all')}
+                activeOpacity={0.85}
+              >
+                <Ionicons
+                  name={selectedSuggestionType === 'all' ? 'refresh' : 'apps-outline'}
+                  size={15}
+                  color={colors.primary}
+                />
+                <Text style={styles.emptyActionText}>
+                  {selectedSuggestionType === 'all' ? 'Tìm lại địa điểm' : 'Xem tất cả loại địa điểm'}
+                </Text>
+              </TouchableOpacity>
             </View>
           ) : null
         )}
@@ -1283,26 +1585,25 @@ const styles = StyleSheet.create({
   },
   mapCard: {
     marginTop: spacing.xs,
-    borderRadius: radius.md,
+    borderRadius: 20,
     overflow: 'hidden',
     height: 420,
-  },
-  stickyMapCard: {
-    flexShrink: 0,
+    borderWidth: 1,
+    borderColor: '#D9E4DF',
   },
   routeSummary: {
-    position: 'absolute',
-    left: spacing.sm,
-    right: spacing.sm,
-    bottom: spacing.sm,
-    minHeight: 48,
+    minHeight: 46,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: spacing.sm,
     backgroundColor: 'rgba(255, 255, 255, 0.96)',
-    borderRadius: radius.pill,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginTop: spacing.xs,
+    marginBottom: spacing.xs,
     paddingHorizontal: spacing.md,
-    paddingVertical: 7,
+    paddingVertical: 8,
   },
   routeSummaryError: {
     borderColor: '#F0C7C3',
@@ -1334,17 +1635,19 @@ const styles = StyleSheet.create({
   centroidCard: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    padding: spacing.md,
-    marginTop: spacing.md,
+    borderRadius: 14,
+    padding: spacing.sm,
+    marginTop: spacing.sm,
     alignItems: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   centroidIcon: {
     width: 40,
     height: 40,
     borderRadius: radius.sm,
-    backgroundColor: '#FCE9E3',
+    backgroundColor: colors.accentSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1355,22 +1658,20 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     marginBottom: spacing.xs,
   },
-  voteHint: {
-    ...typography.subtitle,
-    fontSize: 12,
-    marginBottom: spacing.sm,
-  },
   searchRadiusHint: {
     ...typography.subtitle,
     fontSize: 11,
     marginBottom: spacing.xs,
   },
-  quickFilterSection: { marginTop: spacing.xs, marginBottom: spacing.sm },
-  quickFilterLabel: { color: colors.textSecondary, fontSize: 11, fontWeight: '700', marginBottom: spacing.xs },
-  quickFilterOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  quickFilterSection: { marginTop: spacing.xs, marginBottom: spacing.xs },
+  quickFilterOptions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingRight: spacing.md },
   quickFilterChip: {
-    minHeight: 32,
+    minHeight: 42,
+    flexDirection: 'row',
+    flexShrink: 0,
+    alignItems: 'center',
     justifyContent: 'center',
+    gap: 6,
     paddingHorizontal: 10,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceMuted,
@@ -1400,24 +1701,29 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     marginTop: 3,
   },
-  centroidComparison: {
-    color: colors.textSecondary,
-    fontSize: 10,
-    lineHeight: 15,
-    marginTop: 4,
-  },
   placeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'column',
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
+    borderRadius: 16,
     padding: spacing.sm,
-    gap: spacing.sm,
-    marginBottom: spacing.sm,
+    gap: spacing.xs,
+    marginBottom: spacing.xs,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
+  placeTopRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  placeMain: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  placeCopy: { flex: 1, minWidth: 0 },
+  placeThumbnail: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  placeThumbnailImage: { width: '100%', height: '100%' },
+  placePhotoGlyph: { position: 'absolute', right: 3, bottom: 3, width: 19, height: 19, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFFE8' },
+  placeActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  placeFooter: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginTop: 2 },
+  placeStatusRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 5 },
   selectedPlaceRow: {
     borderWidth: 2,
-    borderColor: colors.accent,
+    borderColor: colors.primary,
+    backgroundColor: '#ECF5F1',
   },
   winnerPlaceRow: {
     borderWidth: 2,
@@ -1434,7 +1740,7 @@ const styles = StyleSheet.create({
   },
   rankText: {
     fontWeight: '700',
-    color: colors.accent,
+    color: colors.accentText,
     fontSize: 13,
   },
   placeName: {
@@ -1443,54 +1749,82 @@ const styles = StyleSheet.create({
   },
   placeType: {
     fontSize: 12,
-    color: colors.accent,
+    color: colors.accentText,
     fontWeight: '600',
     marginTop: 2,
   },
-  travelTimeList: {
+  selectedRouteBadge: {
+    alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
     marginTop: 6,
-    gap: 2,
   },
+  selectedRouteBadgeText: { color: colors.primary, fontSize: 10, fontWeight: '800' },
+  travelTimeList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginTop: 2,
+    gap: 4,
+  },
+  travelTimeChip: { flexDirection: 'row', alignItems: 'center', gap: 3, borderRadius: radius.pill, backgroundColor: colors.primarySoft, paddingHorizontal: 6, paddingVertical: 3, maxWidth: '100%' },
   travelTimeText: {
-    color: colors.textPrimary,
-    fontSize: 10,
-    lineHeight: 15,
+    color: colors.primary,
+    fontSize: 9,
+    lineHeight: 13,
+    fontWeight: '700',
   },
   mapsLink: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: 4,
+    minHeight: 36,
+    justifyContent: 'center',
+    marginTop: 1,
   },
   mapsLinkText: {
-    fontSize: 12,
+    fontSize: 9,
     color: colors.primary,
     fontWeight: '600',
     textDecorationLine: 'underline',
   },
-  voteCountText: {
-    fontSize: 12,
-    color: colors.accent,
-    marginTop: 4,
-  },
-  voterNamesText: {
-    fontSize: 11,
-    color: colors.textSecondary,
-    marginTop: 2,
-  },
+  voterList: { gap: 6, paddingTop: 7, paddingBottom: 2, borderTopWidth: 1, borderTopColor: colors.border },
+  voterListHeading: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  voterListTitle: { color: colors.textPrimary, fontSize: 12, fontWeight: '800', flex: 1 },
+  voterTotalBadge: { minWidth: 24, height: 24, borderRadius: radius.pill, paddingHorizontal: 6, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
+  voterTotalText: { color: colors.primary, fontSize: 12, fontWeight: '900' },
+  voterChipList: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  voterChip: { minHeight: 32, maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 4, paddingRight: 10, borderRadius: radius.pill, backgroundColor: colors.primarySoft },
+  voterAvatar: { width: 24, height: 24, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary },
+  voterAvatarText: { color: '#fff', fontSize: 9, fontWeight: '900' },
+  voterName: { flexShrink: 1, color: colors.textPrimary, fontSize: 12, fontWeight: '700' },
+  noVotersText: { color: colors.textSecondary, fontSize: 12, fontWeight: '500' },
   voteButton: {
-    marginTop: 2,
+    minHeight: 36,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primary,
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
   },
+  voteButtonSelected: { backgroundColor: colors.success },
   voteButtonLabel: {
     fontSize: 10,
-    color: colors.textSecondary,
-    marginTop: 2,
+    color: '#fff',
+    fontWeight: '800',
     textAlign: 'center',
   },
   finalizeButton: {
     minWidth: 64,
+    minHeight: 34,
     alignItems: 'center',
+    justifyContent: 'center',
     paddingHorizontal: spacing.xs,
     paddingVertical: 4,
     borderRadius: radius.sm,
@@ -1513,7 +1847,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   finalizedCard: {
-    backgroundColor: '#E9F3EC',
+    backgroundColor: colors.primarySoft,
     borderWidth: 1.5,
     borderColor: colors.success,
     borderRadius: radius.md,
@@ -1580,7 +1914,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 4,
-    backgroundColor: '#E9F3EC',
+    backgroundColor: colors.primarySoft,
     borderRadius: radius.pill,
     paddingHorizontal: 8,
     paddingVertical: 3,
@@ -1653,7 +1987,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   categoryChipSelected: {
-    backgroundColor: '#E7EFEB',
+    backgroundColor: colors.primarySoft,
     borderColor: colors.primary,
   },
   categoryChipDisabled: {
@@ -1699,7 +2033,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xl,
   },
+  emptyIllustration: {
+    width: 58,
+    height: 58,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
+  },
+  emptyIllustrationWarm: { backgroundColor: colors.accentSoft },
   errorTitle: { ...typography.body, fontWeight: '700', marginTop: spacing.md },
   errorText: { ...typography.subtitle, textAlign: 'center', lineHeight: 20, marginTop: spacing.xs },
   retryButton: {
@@ -1718,7 +2062,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: spacing.xl,
     paddingHorizontal: spacing.md,
+    paddingVertical: spacing.lg,
     gap: spacing.sm,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
   emptyText: {
     ...typography.subtitle,
@@ -1728,7 +2077,22 @@ const styles = StyleSheet.create({
   emptyTitle: {
     ...typography.body,
     fontWeight: '700',
+    textAlign: 'center',
   },
+  emptyAction: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  emptyActionText: { color: colors.primary, fontSize: 12, fontWeight: '700' },
+  expandSearchAction: { minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, borderRadius: radius.pill, backgroundColor: colors.primary, paddingHorizontal: spacing.md, marginTop: spacing.sm },
+  expandSearchText: { color: '#fff', fontSize: 12, fontWeight: '800' },
   suggestionsToggle: {
     minHeight: 42,
     marginTop: spacing.xs,

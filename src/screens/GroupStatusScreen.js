@@ -1,6 +1,8 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import {
+  AccessibilityInfo,
   AppState,
+  Animated,
   View,
   Text,
   TouchableOpacity,
@@ -12,6 +14,7 @@ import {
   Pressable,
   RefreshControl,
   Linking,
+  Share,
   TextInput,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
@@ -28,7 +31,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { colors, spacing, radius, typography, shadow } from '../theme/theme';
 
-const POLL_INTERVAL_MS = 10000;
+const POLL_INTERVAL_MS = 60000;
 
 function initials(name = '') {
   return name.trim().charAt(0).toUpperCase() || '?';
@@ -46,11 +49,29 @@ export default function GroupStatusScreen({ route, navigation }) {
   const [invitingFriendIds, setInvitingFriendIds] = useState([]);
   const [invitedFriendIds, setInvitedFriendIds] = useState([]);
   const [finalizedPlace, setFinalizedPlace] = useState(null);
+  const [voteCount, setVoteCount] = useState(0);
+  const [socketConnected, setSocketConnected] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const [leaving, setLeaving] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
   const statusRequestInFlight = useRef(false);
+  const progressAnimation = useRef(new Animated.Value(0)).current;
+  const finalizedCardAnimation = useRef(new Animated.Value(0)).current;
+  const finalizedAnimationKey = useRef(null);
+
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then((enabled) => { if (mounted) setReduceMotion(enabled); })
+      .catch(() => {});
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => {
+      mounted = false;
+      subscription?.remove();
+    };
+  }, []);
 
   const fetchStatus = useCallback(async () => {
     if (statusRequestInFlight.current) return;
@@ -58,6 +79,7 @@ export default function GroupStatusScreen({ route, navigation }) {
     try {
       const result = await getGroupStatus(token, groupId);
       setMembers(result.members);
+      setVoteCount(result.voteCount || 0);
       setFinalizedPlace(result.finalizedPlace || null);
       setError(null);
     } catch (err) {
@@ -90,6 +112,15 @@ export default function GroupStatusScreen({ route, navigation }) {
       };
     }, [fetchStatus])
   );
+
+  useEffect(() => {
+    if (!socket) return undefined;
+    const onGroupUpdated = (update) => {
+      if (String(update?.groupId) === String(groupId)) fetchStatus();
+    };
+    socket.on('group:updated', onGroupUpdated);
+    return () => socket.off('group:updated', onGroupUpdated);
+  }, [socket, groupId, fetchStatus]);
 
   const fetchFriendConnections = useCallback(async () => {
     try {
@@ -201,7 +232,90 @@ export default function GroupStatusScreen({ route, navigation }) {
 
   const submittedCount = members.filter((m) => m.hasSubmitted).length;
   const progressRatio = members.length > 0 ? submittedCount / members.length : 0;
+  useEffect(() => {
+    progressAnimation.stopAnimation();
+    if (reduceMotion) {
+      progressAnimation.setValue(progressRatio);
+      return undefined;
+    }
+    const animation = Animated.timing(progressAnimation, {
+      toValue: progressRatio,
+      duration: 320,
+      useNativeDriver: false,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [progressAnimation, progressRatio, reduceMotion]);
+
+  useEffect(() => {
+    finalizedCardAnimation.stopAnimation();
+    if (!finalizedPlace) {
+      finalizedAnimationKey.current = null;
+      finalizedCardAnimation.setValue(0);
+      return undefined;
+    }
+    const placeKey = String(finalizedPlace.id || finalizedPlace.placeId || finalizedPlace.name);
+    if (finalizedAnimationKey.current === placeKey) {
+      if (reduceMotion) finalizedCardAnimation.setValue(1);
+      return undefined;
+    }
+    finalizedAnimationKey.current = placeKey;
+    if (reduceMotion) {
+      finalizedCardAnimation.setValue(1);
+      return undefined;
+    }
+    finalizedCardAnimation.setValue(0);
+    const animation = Animated.timing(finalizedCardAnimation, {
+      toValue: 1,
+      duration: 260,
+      useNativeDriver: true,
+    });
+    animation.start();
+    return () => animation.stop();
+  }, [finalizedCardAnimation, finalizedPlace, reduceMotion]);
+
+  const progressWidth = progressAnimation.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0%', '100%'],
+  });
+  const finalizedCardMotion = {
+    opacity: finalizedCardAnimation,
+    transform: [{
+      translateY: finalizedCardAnimation.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }),
+    }],
+  };
   const allLocationsShared = members.length > 0 && submittedCount === members.length;
+  const currentUserId = String(user?.id || user?._id || '');
+  const currentUserMember = members.find((member) => member.userId === currentUserId);
+  const currentUserSubmitted = Boolean(currentUserMember?.hasSubmitted);
+  const workflowCurrentIndex = finalizedPlace ? 4 : !allLocationsShared ? 1 : voteCount > 0 ? 3 : 2;
+  const workflowSteps = [
+    { title: 'Tạo nhóm', shortTitle: 'Nhóm', hint: 'Nhóm đã sẵn sàng' },
+    {
+      title: 'Chia sẻ vị trí',
+      shortTitle: 'Vị trí',
+      hint: currentUserSubmitted
+        ? `${submittedCount}/${members.length} thành viên đã gửi vị trí`
+        : 'Gửi vị trí của bạn để bắt đầu',
+    },
+    {
+      title: 'Chọn địa điểm',
+      shortTitle: 'Chọn quán',
+      hint: !allLocationsShared
+        ? 'Mở khi mọi thành viên đã chia sẻ vị trí'
+        : voteCount > 0 ? 'Địa điểm đã được đưa ra bình chọn' : 'Mở danh sách gợi ý quanh điểm trung tâm',
+    },
+    {
+      title: 'Bình chọn',
+      shortTitle: 'Bình chọn',
+      hint: voteCount > 0 ? `${voteCount} lượt bình chọn` : 'Chọn địa điểm bạn muốn gặp',
+    },
+    {
+      title: 'Chốt cuộc hẹn',
+      shortTitle: 'Chốt',
+      hint: finalizedPlace ? 'Địa điểm đã được chốt' : 'Trưởng nhóm chọn điểm hẹn cuối cùng',
+    },
+  ];
   const statusTitle = finalizedPlace
     ? 'Địa điểm đã chốt'
     : allLocationsShared
@@ -210,12 +324,27 @@ export default function GroupStatusScreen({ route, navigation }) {
         ? 'Đang tập hợp vị trí'
         : 'Bắt đầu cuộc hẹn';
   const statusDescription = finalizedPlace
-    ? 'Cả nhóm đã có điểm hẹn. Mở bản đồ để xem địa điểm.'
+    ? 'Cả nhóm đã sẵn sàng cho cuộc hẹn.'
     : allLocationsShared
       ? 'Mọi người đã chia sẻ vị trí. Cùng xem gợi ý và bình chọn nhé.'
       : submittedCount > 0
         ? `Đã có ${submittedCount}/${members.length} người chia sẻ vị trí.`
-        : 'Mời mọi người vào nhóm rồi chia sẻ vị trí để tìm điểm hẹn.';
+        : 'Mời thành viên chia sẻ vị trí để tìm điểm hẹn.';
+
+  useEffect(() => {
+    if (!socket) {
+      setSocketConnected(false);
+      return undefined;
+    }
+    const updateConnection = () => setSocketConnected(Boolean(socket.connected));
+    socket.on('connect', updateConnection);
+    socket.on('disconnect', updateConnection);
+    updateConnection();
+    return () => {
+      socket.off('connect', updateConnection);
+      socket.off('disconnect', updateConnection);
+    };
+  }, [socket]);
 
   const openFinalizedPlace = async () => {
     if (!finalizedPlace) return;
@@ -243,6 +372,17 @@ export default function GroupStatusScreen({ route, navigation }) {
       Alert.alert('Đã sao chép', 'Mã mời đã được sao chép vào bộ nhớ tạm.');
     } catch (err) {
       Alert.alert('Không sao chép được mã mời', err.message || 'Vui lòng thử lại.');
+    }
+  };
+
+  const shareInviteCode = async () => {
+    if (!inviteCode) return;
+    try {
+      await Share.share({
+        message: `Tham gia nhóm "${groupName}" trên Điểm Hẹn bằng mã mời: ${inviteCode}`,
+      });
+    } catch (err) {
+      Alert.alert('Không chia sẻ được mã mời', err.message || 'Vui lòng thử lại.');
     }
   };
 
@@ -303,12 +443,27 @@ export default function GroupStatusScreen({ route, navigation }) {
           <View>
             <View style={[styles.overviewCard, shadow]}>
               <View style={styles.overviewTopRow}>
-                <View style={styles.overviewIcon}>
-                  <Ionicons
-                    name={finalizedPlace ? 'checkmark' : 'people'}
-                    size={20}
-                    color={colors.primary}
-                  />
+                <View style={styles.overviewMembers} accessibilityLabel={`${members.length} thành viên trong nhóm`}>
+                  <View style={styles.avatarStack}>
+                    {members.slice(0, 3).map((member, index) => (
+                      <View
+                        key={member.userId}
+                        style={[
+                          styles.avatarStackItem,
+                          index > 0 && styles.avatarStackOverlap,
+                          member.hasSubmitted ? styles.avatarStackSubmitted : styles.avatarStackWaiting,
+                        ]}
+                      >
+                        <Text style={styles.avatarStackInitial}>{initials(member.name)}</Text>
+                      </View>
+                    ))}
+                    {members.length > 3 && (
+                      <View style={[styles.avatarStackItem, styles.avatarStackMore, styles.avatarStackOverlap]}>
+                        <Text style={styles.avatarStackMoreText}>+{members.length - 3}</Text>
+                      </View>
+                    )}
+                  </View>
+                  <Text style={styles.overviewMemberCount}>{members.length} người</Text>
                 </View>
                 <View style={styles.statusBadge}>
                   <View style={[styles.statusDot, finalizedPlace && styles.statusDotDone]} />
@@ -324,26 +479,39 @@ export default function GroupStatusScreen({ route, navigation }) {
                     <Text style={styles.codeLabel}>MÃ MỜI NHÓM</Text>
                     <Text style={styles.codeValue}>{inviteCode}</Text>
                   </View>
-                  <TouchableOpacity
-                    accessibilityRole="button"
-                    accessibilityLabel="Sao chép mã mời"
-                    style={styles.copyInviteButton}
-                    onPress={copyInviteCode}
-                    activeOpacity={0.8}
-                  >
-                    <Ionicons name="copy-outline" size={15} color="#fff" />
-                    <Text style={styles.copyInviteButtonText}>Sao chép</Text>
-                  </TouchableOpacity>
+                  <View style={styles.inviteActions}>
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel="Chia sẻ mã mời"
+                      style={[styles.copyInviteButton, styles.shareInviteButton]}
+                      onPress={shareInviteCode}
+                      activeOpacity={0.8}
+                    >
+                      <Ionicons name="share-outline" size={15} color={colors.primary} />
+                      <Text style={styles.shareInviteButtonText}>Chia sẻ</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel="Sao chép mã mời"
+                      style={styles.copyInviteButton}
+                      onPress={copyInviteCode}
+                      activeOpacity={0.8}
+                    >
+                      <Ionicons name="copy-outline" size={15} color="#fff" />
+                      <Text style={styles.copyInviteButtonText}>Sao chép</Text>
+                    </TouchableOpacity>
+                  </View>
                 </View>
               )}
             </View>
 
+            {!finalizedPlace && (
             <View style={[styles.progressBlock, shadow]}>
               <View style={styles.progressHeader}>
                 <View style={styles.progressCopy}>
                   <Text style={styles.progressLabel}>Tiến độ chia sẻ vị trí</Text>
                   <Text style={styles.progressHint}>
-                    {allLocationsShared ? 'Đã sẵn sàng tìm điểm hẹn' : 'Cập nhật tự động'}
+                    {allLocationsShared ? 'Mọi người đã sẵn sàng' : 'Vị trí thành viên'}
                   </Text>
                 </View>
                 <Text style={styles.progressCount}>{submittedCount}/{members.length}</Text>
@@ -353,9 +521,59 @@ export default function GroupStatusScreen({ route, navigation }) {
                 accessibilityRole="progressbar"
                 accessibilityValue={{ min: 0, max: Math.max(members.length, 1), now: submittedCount }}
               >
-                <View style={[styles.progressFill, { width: `${progressRatio * 100}%` }]} />
+                <Animated.View style={[styles.progressFill, { width: progressWidth }]} />
               </View>
+              <View style={styles.connectionStatus}>
+                <View style={[styles.connectionDot, socketConnected && styles.connectionDotOnline]} />
+                <Text style={styles.connectionStatusText}>
+                  {socketConnected ? 'Trực tiếp' : 'Tự làm mới'}
+                </Text>
+              </View>
+
+            <View style={styles.workflowCompact}>
+              <View style={styles.workflowSegments}>
+                {workflowSteps.map((step, index) => {
+                  const isComplete = Boolean(finalizedPlace) || index < workflowCurrentIndex;
+                  const isCurrent = !finalizedPlace && index === workflowCurrentIndex;
+                  return (
+                    <View
+                      key={step.title}
+                      style={[
+                        styles.workflowSegment,
+                        isComplete && styles.workflowSegmentComplete,
+                        isCurrent && styles.workflowSegmentCurrent,
+                      ]}
+                    />
+                  );
+                })}
+              </View>
+              <View style={styles.workflowLabels}>
+                {workflowSteps.map((step, index) => {
+                  const isComplete = Boolean(finalizedPlace) || index < workflowCurrentIndex;
+                  const isCurrent = !finalizedPlace && index === workflowCurrentIndex;
+                  return (
+                    <Text
+                      key={step.title}
+                      numberOfLines={1}
+                      style={[
+                        styles.workflowLabel,
+                        isComplete && styles.workflowLabelComplete,
+                        isCurrent && styles.workflowLabelCurrent,
+                      ]}
+                    >
+                      {step.shortTitle}
+                    </Text>
+                  );
+                })}
+              </View>
+              <Text style={styles.workflowCurrentHint} numberOfLines={2}>
+                {finalizedPlace
+                  ? 'Cuộc hẹn đã hoàn tất'
+                  : `Bước ${workflowCurrentIndex + 1}/5 · ${workflowSteps[workflowCurrentIndex].title}`}
+              </Text>
             </View>
+            </View>
+            )}
 
             {error && members.length > 0 && (
               <View style={styles.warningBanner}>
@@ -365,7 +583,7 @@ export default function GroupStatusScreen({ route, navigation }) {
             )}
 
             {finalizedPlace && (
-              <View style={[styles.finalizedCard, shadow]}>
+              <Animated.View style={[styles.finalizedCard, shadow, finalizedCardMotion]}>
                 <View style={styles.finalizedHeading}>
                   <View style={styles.finalizedIcon}>
                     <Ionicons name="checkmark" size={20} color="#fff" />
@@ -374,29 +592,19 @@ export default function GroupStatusScreen({ route, navigation }) {
                     <Text style={styles.finalizedLabel}>ĐIỂM HẸN ĐÃ CHỐT</Text>
                     <Text style={styles.finalizedName}>{finalizedPlace.name}</Text>
                   </View>
-                  <Ionicons name="checkmark-circle" size={22} color={colors.success} />
                 </View>
                 {finalizedPlace.address ? (
                   <Text style={styles.finalizedAddress} numberOfLines={2}>{finalizedPlace.address}</Text>
                 ) : null}
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel="Mở địa điểm đã chốt trên bản đồ"
-                  style={styles.finalizedMapButton}
-                  onPress={openFinalizedPlace}
-                  activeOpacity={0.85}
-                >
-                  <Ionicons name="map-outline" size={18} color={colors.primary} />
-                  <Text style={styles.finalizedMapButtonText}>Mở địa điểm trên bản đồ</Text>
-                  <Ionicons name="arrow-forward" size={16} color={colors.primary} />
-                </TouchableOpacity>
-              </View>
+              </Animated.View>
             )}
 
             <View style={styles.memberHeading}>
               <View style={styles.memberHeadingCopy}>
                 <Text style={styles.memberHeadingTitle}>Thành viên nhóm</Text>
-                <Text style={styles.memberHeadingHint}>Theo dõi ai đã chia sẻ vị trí</Text>
+                {!finalizedPlace && (
+                  <Text style={styles.memberHeadingHint}>Theo dõi ai đã chia sẻ vị trí</Text>
+                )}
               </View>
               <Text style={styles.memberHeadingCount}>{members.length}</Text>
               <TouchableOpacity
@@ -414,13 +622,16 @@ export default function GroupStatusScreen({ route, navigation }) {
         )}
         renderItem={({ item }) => (
           <View style={[styles.memberRow, shadow]}>
-            <View style={[styles.avatar, item.isLeader && styles.leaderAvatar]}>
-              <Text style={styles.avatarText}>{initials(item.name)}</Text>
+            <View style={styles.avatarWrap}>
+              <View style={[styles.avatar, item.isLeader && styles.leaderAvatar]}>
+                <Text style={styles.avatarText}>{initials(item.name)}</Text>
+              </View>
+              <View style={[styles.avatarStatusDot, item.hasSubmitted && styles.avatarStatusDotDone]} />
             </View>
             <View style={styles.memberIdentity}>
               <View style={styles.memberNameRow}>
                 <Text style={styles.memberName} numberOfLines={1}>{item.name}</Text>
-                {item.userId === String(user?.id || user?._id) && (
+                {item.userId === currentUserId && (
                   <Text style={styles.youLabel}>Bạn</Text>
                 )}
               </View>
@@ -502,12 +713,18 @@ export default function GroupStatusScreen({ route, navigation }) {
       <View style={styles.actionRow}>
         <TouchableOpacity
           accessibilityRole="button"
-          style={styles.primaryButton}
-          onPress={() => navigation.navigate('LocationInput', { groupId })}
+          style={[styles.primaryButton, finalizedPlace && styles.primaryButtonMap]}
+          onPress={() => (
+            finalizedPlace
+              ? openFinalizedPlace()
+              : navigation.navigate('LocationInput', { groupId })
+          )}
           activeOpacity={0.85}
         >
-          <Ionicons name="navigate" size={18} color="#fff" />
-          <Text style={styles.primaryButtonText} numberOfLines={1}>Chia sẻ vị trí</Text>
+          <Ionicons name={finalizedPlace ? 'map' : currentUserSubmitted ? 'refresh' : 'navigate'} size={18} color="#fff" />
+          <Text style={styles.primaryButtonText} numberOfLines={1}>
+            {finalizedPlace ? 'Mở địa điểm' : currentUserSubmitted ? 'Cập nhật vị trí' : 'Gửi vị trí của bạn'}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -717,57 +934,69 @@ const styles = StyleSheet.create({
   overviewCard: {
     backgroundColor: colors.primary,
     borderRadius: radius.lg,
-    padding: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
     marginTop: spacing.xs,
   },
   overviewTopRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    minHeight: 36,
   },
-  overviewIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.sm,
-    backgroundColor: colors.surface,
+  overviewMembers: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  avatarStack: { flexDirection: 'row', alignItems: 'center' },
+  avatarStackItem: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    borderColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarStackOverlap: { marginLeft: -8 },
+  avatarStackSubmitted: { backgroundColor: colors.primarySoft },
+  avatarStackWaiting: { backgroundColor: colors.accentSoft },
+  avatarStackInitial: { color: colors.textPrimary, fontSize: 10, fontWeight: '800' },
+  avatarStackMore: { backgroundColor: '#FFFFFF', borderColor: colors.primary },
+  avatarStackMoreText: { color: colors.primary, fontSize: 9, fontWeight: '900' },
+  overviewMemberCount: { color: '#E7F2EE', fontSize: 11, fontWeight: '700' },
   statusBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     backgroundColor: '#FFFFFF24',
     borderRadius: radius.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
   },
   statusDot: {
     width: 7,
     height: 7,
     borderRadius: radius.pill,
-    backgroundColor: '#F2C078',
+    backgroundColor: colors.sunshine,
   },
   statusDotDone: {
-    backgroundColor: '#BCE3C7',
+    backgroundColor: colors.primarySoft,
   },
   statusBadgeText: {
     color: '#fff',
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '700',
   },
   title: {
-    fontSize: 24,
+    fontSize: 21,
     fontFamily: 'BeVietnamPro_700Bold',
     color: '#fff',
     textAlign: 'left',
-    marginTop: spacing.md,
+    marginTop: spacing.sm,
   },
   overviewDescription: {
     color: '#D5E9E3',
-    fontSize: 13,
-    lineHeight: 19,
-    marginTop: spacing.xs,
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 2,
   },
   inviteCodeBlock: {
     flexDirection: 'row',
@@ -775,8 +1004,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderTopWidth: 1,
     borderTopColor: '#FFFFFF33',
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
+    marginTop: spacing.sm,
+    paddingTop: spacing.sm,
   },
   codeLabel: {
     color: '#D5E9E3',
@@ -785,7 +1014,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.8,
   },
   codeValue: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '800',
     color: '#fff',
     letterSpacing: 3,
@@ -803,13 +1032,16 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF1A',
     paddingHorizontal: spacing.sm,
   },
+  inviteActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  shareInviteButton: { backgroundColor: '#fff', borderColor: '#fff' },
+  shareInviteButtonText: { color: colors.primary, fontSize: 11, fontWeight: '800' },
   copyInviteButtonText: {
     color: '#fff',
     fontSize: 11,
     fontWeight: '800',
   },
   finalizedCard: {
-    backgroundColor: '#E9F3EC',
+    backgroundColor: colors.primarySoft,
     borderRadius: radius.md,
     borderWidth: 1.5,
     borderColor: colors.success,
@@ -909,6 +1141,69 @@ const styles = StyleSheet.create({
     height: '100%',
     backgroundColor: colors.success,
     borderRadius: radius.pill,
+  },
+  personalProgressRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    marginTop: spacing.md,
+  },
+  personalProgressText: {
+    ...typography.body,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  personalProgressPending: { color: colors.accentText },
+  waitingMembersText: {
+    ...typography.subtitle,
+    fontSize: 11,
+    lineHeight: 16,
+    marginTop: 3,
+    marginLeft: 23,
+  },
+  connectionStatus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    marginTop: spacing.sm,
+    paddingTop: spacing.sm,
+  },
+  connectionDot: {
+    width: 8,
+    height: 8,
+    borderRadius: radius.pill,
+    backgroundColor: colors.accent,
+  },
+  connectionDotOnline: { backgroundColor: colors.success },
+  connectionStatusText: { ...typography.subtitle, fontSize: 11 },
+  workflowCompact: { marginTop: spacing.md },
+  workflowSegments: { flexDirection: 'row', gap: 4 },
+  workflowSegment: {
+    flex: 1,
+    height: 5,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
+  },
+  workflowSegmentComplete: { backgroundColor: colors.success },
+  workflowSegmentCurrent: { backgroundColor: colors.primary },
+  workflowLabels: { flexDirection: 'row', marginTop: 6 },
+  workflowLabel: {
+    flex: 1,
+    textAlign: 'center',
+    color: colors.textSecondary,
+    fontSize: 9,
+    fontWeight: '600',
+  },
+  workflowLabelComplete: { color: colors.success },
+  workflowLabelCurrent: { color: colors.primary, fontWeight: '800' },
+  workflowCurrentHint: {
+    ...typography.subtitle,
+    fontSize: 10,
+    lineHeight: 15,
+    textAlign: 'center',
+    marginTop: spacing.xs,
   },
   memberHeading: {
     flexDirection: 'row',
@@ -1095,6 +1390,19 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  avatarWrap: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  avatarStatusDot: {
+    position: 'absolute',
+    right: 0,
+    bottom: 0,
+    width: 11,
+    height: 11,
+    borderRadius: radius.pill,
+    backgroundColor: colors.textSecondary,
+    borderWidth: 2,
+    borderColor: colors.surface,
+  },
+  avatarStatusDotDone: { backgroundColor: colors.success },
   leaderAvatar: {
     backgroundColor: colors.accent,
   },
@@ -1132,13 +1440,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    minHeight: 24,
-    paddingHorizontal: 7,
+    minHeight: 27,
+    paddingHorizontal: 9,
     borderRadius: radius.pill,
     backgroundColor: colors.primary,
   },
   friendshipButtonStatic: { backgroundColor: colors.surfaceMuted },
-  friendshipButtonText: { color: '#fff', fontSize: 10, fontWeight: '700' },
+  friendshipButtonText: { color: '#fff', fontSize: 10, fontWeight: '800' },
   friendshipButtonStaticText: { color: colors.textSecondary },
   rolePill: {
     alignSelf: 'flex-start',
@@ -1148,7 +1456,7 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   leaderPill: {
-    backgroundColor: '#E7EFEB',
+    backgroundColor: colors.primarySoft,
   },
   roleText: {
     color: colors.textSecondary,
@@ -1193,6 +1501,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingHorizontal: spacing.sm,
   },
+  primaryButtonMap: { backgroundColor: colors.success },
   primaryButtonText: {
     color: '#fff',
     fontSize: 12,

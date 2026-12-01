@@ -103,15 +103,16 @@ export default function LocationInputScreen({ route, navigation }) {
     }
     setLoading(true);
     try {
+      let result;
       if (confirmData.source === 'gps') {
-        await submitGPSLocation(token, {
+        result = await submitGPSLocation(token, {
           groupId,
           lat: confirmData.lat,
           lng: confirmData.lng,
           travelMode,
         });
       } else {
-        await confirmManualLocation(token, {
+        result = await confirmManualLocation(token, {
           groupId,
           lat: confirmData.lat,
           lng: confirmData.lng,
@@ -119,9 +120,15 @@ export default function LocationInputScreen({ route, navigation }) {
           travelMode,
         });
       }
-      Alert.alert('Thành công', 'Đã lưu vị trí!', [
-        { text: 'OK', onPress: () => navigation.goBack() },
-      ]);
+      Alert.alert(
+        'Thành công',
+        result.votesReset
+          ? 'Đã lưu vị trí. Vì vị trí thay đổi, các lượt bình chọn đã được đặt lại để tính lại gợi ý.'
+          : 'Đã lưu vị trí!',
+        [
+          { text: 'OK', onPress: () => navigation.goBack() },
+        ]
+      );
     } catch (err) {
       Alert.alert('Lỗi', err.message);
     } finally {

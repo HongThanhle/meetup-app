@@ -1,31 +1,87 @@
 import axios from 'axios';
 
 // ĐỔI URL này thành backend thật của bạn (Render, ngrok...)
-export const API_BASE_URL = 'https://meetup-app-backend-c8au.onrender.com';
+const DEFAULT_API_BASE_URL = 'https://meetup-app-backend-c8au.onrender.com';
+const REQUEST_TIMEOUT_MS = 20000;
+
+export const API_BASE_URL = (
+  process.env.EXPO_PUBLIC_API_BASE_URL || DEFAULT_API_BASE_URL
+).replace(/\/$/, '');
+
+const publicApi = axios.create({ baseURL: API_BASE_URL, timeout: REQUEST_TIMEOUT_MS });
+let unauthorizedHandler = null;
+
+export function setUnauthorizedHandler(handler) {
+  unauthorizedHandler = handler;
+}
+
+export async function pingBackend() {
+  const response = await publicApi.get('/');
+  return response.data;
+}
+
+export function getApiErrorMessage(error, fallback = 'Đã có lỗi xảy ra. Vui lòng thử lại.') {
+  if (error.response?.data?.error) return error.response.data.error;
+  if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
+    return 'Máy chủ phản hồi quá lâu. Vui lòng thử lại.';
+  }
+  if (error.code === 'ERR_NETWORK' || !error.response) {
+    return 'Không thể kết nối máy chủ. Kiểm tra mạng và địa chỉ API rồi thử lại.';
+  }
+  return fallback;
+}
 // Tạo 1 instance axios riêng để tự động gắn token vào mọi request
 export function createApiClient(token) {
-  const client = axios.create({ baseURL: API_BASE_URL });
+  const client = axios.create({ baseURL: API_BASE_URL, timeout: REQUEST_TIMEOUT_MS });
   if (token) {
     client.defaults.headers.common['Authorization'] = `Bearer ${token}`;
   }
+  client.interceptors.response.use(
+    (response) => response,
+    (error) => {
+      if (error.response?.status === 401) unauthorizedHandler?.();
+      return Promise.reject(error);
+    }
+  );
   return client;
 }
 
 // ----- Auth -----
 export async function register({ name, email, password }) {
-  const response = await axios.post(`${API_BASE_URL}/auth/register`, { name, email, password });
+  const response = await publicApi.post('/auth/register', { name, email, password });
   return response.data; // { token, user }
 }
 
 export async function login({ email, password }) {
-  const response = await axios.post(`${API_BASE_URL}/auth/login`, { email, password });
+  const response = await publicApi.post('/auth/login', { email, password });
   return response.data; // { token, user }
 }
 
-// ----- Group -----
-export async function createGroup(token, { groupName }) {
+export async function deleteMyAccount(token, { password }) {
   const client = createApiClient(token);
-  const response = await client.post('/groups', { groupName });
+  const response = await client.delete('/auth/me', { data: { password } });
+  return response.data;
+}
+
+export async function registerPushToken(token, pushToken, platform) {
+  const client = createApiClient(token);
+  await client.post('/notifications/push-token', { token: pushToken, platform });
+}
+
+export async function unregisterPushToken(token, pushToken) {
+  await publicApi.delete('/notifications/push-token', {
+    data: { token: pushToken },
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+// ----- Group -----
+export async function createGroup(token, { groupName, groupType = 'other', scheduledAt = null, requestId }) {
+  const client = createApiClient(token);
+  const response = await client.post('/groups', { groupName, groupType, scheduledAt }, {
+    timeout: 65000,
+    headers: requestId ? { 'Idempotency-Key': requestId } : {},
+  });
   return response.data; // { groupId, inviteCode, groupName }
 }
 
@@ -169,15 +225,22 @@ export async function reverseGeocode(token, { lat, lng }) {
 }
 
 // ----- Suggestions -----
-export async function getSuggestions(token, groupId) {
+export async function getSuggestions(token, groupId, radiusMeters) {
   const client = createApiClient(token);
-  const response = await client.get(`/groups/${groupId}/suggest`);
+  const response = await client.get(`/groups/${groupId}/suggest`, {
+    params: radiusMeters ? { radius: radiusMeters } : undefined,
+  });
   return response.data; // Includes geometric centers and per-member travel-time estimates.
 }
 
 export async function getRouteToSuggestion(token, groupId, { lat, lng }) {
   const client = createApiClient(token);
-  const response = await client.post(`/groups/${groupId}/route`, { lat, lng });
+  // Routing can include a provider attempt followed by a fallback route request.
+  const response = await client.post(
+    `/groups/${groupId}/route`,
+    { lat, lng },
+    { timeout: 30000 }
+  );
   return response.data; // { coordinates: [[lng, lat], ...], distanceMeters, durationSeconds, travelMode }
 }
 

@@ -214,7 +214,7 @@ export default function FriendsQuickPanel({ visible, onClose, onManageFriends, t
           )}
 
           <TouchableOpacity style={styles.manageButton} onPress={openManagement} activeOpacity={0.85}>
-            <Ionicons name="people-outline" size={18} color="#fff" />
+            <Ionicons name="person-add-outline" size={18} color="#fff" />
             <Text style={styles.manageButtonText}>Quản lý bạn bè</Text>
             <Ionicons name="arrow-forward" size={17} color="#fff" />
           </TouchableOpacity>

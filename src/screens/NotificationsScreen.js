@@ -32,6 +32,7 @@ function notificationCopy(item) {
     case 'room_invite':
       if (item.resolution === 'accepted') return `Bạn đã tham gia nhóm “${item.groupName || 'nhóm'}” theo lời mời của ${item.actorName}.`;
       if (item.resolution === 'declined') return `Bạn đã từ chối lời mời vào nhóm “${item.groupName || 'nhóm'}” của ${item.actorName}.`;
+      if (item.resolution === 'cancelled') return `Lời mời vào nhóm “${item.groupName || 'nhóm'}” của ${item.actorName} đã bị hủy vì nhóm không còn tồn tại.`;
       if (item.resolution === 'expired') return `Lời mời vào nhóm “${item.groupName || 'nhóm'}” đã hết hạn.`;
       return `${item.actorName} mời bạn tham gia nhóm “${item.groupName || 'nhóm'}”.`;
     case 'room_invite_accepted':

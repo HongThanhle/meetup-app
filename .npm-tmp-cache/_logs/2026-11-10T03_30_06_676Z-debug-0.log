@@ -1,0 +1,714 @@
+0 verbose cli C:\Program Files\nodejs\node.exe C:\Program Files\nodejs\node_modules\npm\bin\npm-cli.js
+1 info using npm@10.9.9
+2 info using node@v22.23.3
+3 silly config load:file:C:\Program Files\nodejs\node_modules\npm\npmrc
+4 silly config load:file:E:\ThucTapTotNghiep\meetup-app\frontend\.npmrc
+5 silly config load:file:C:\Users\letha\.npmrc
+6 silly config load:file:C:\Users\letha\AppData\Roaming\npm\etc\npmrc
+7 verbose title npm install
+8 verbose argv "install" "--cache" ".npm-tmp-cache"
+9 verbose logfile logs-max:10 dir:E:\ThucTapTotNghiep\meetup-app\frontend\.npm-tmp-cache\_logs\2026-11-10T03_30_06_676Z-
+10 verbose logfile E:\ThucTapTotNghiep\meetup-app\frontend\.npm-tmp-cache\_logs\2026-11-10T03_30_06_676Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+13 silly idealTree buildDeps
+14 silly fetch manifest decode-uri-component@0.5.1
+15 silly packumentCache full:https://registry.npmjs.org/decode-uri-component cache-miss
+16 http fetch GET 200 https://registry.npmjs.org/decode-uri-component 242ms (cache miss)
+17 silly packumentCache full:https://registry.npmjs.org/decode-uri-component set size:undefined disposed:false
+18 silly placeDep ROOT decode-uri-component@0.5.1 REPLACE for: query-string@7.1.3 want: 0.5.1
+19 silly reify mark retired [
+19 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\decode-uri-component'
+19 silly reify ]
+20 silly reify moves {
+20 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\decode-uri-component': 'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\.decode-uri-component-jcsLI6qX'
+20 silly reify }
+21 silly audit bulk request {
+21 silly audit   '@babel/code-frame': [ '7.29.7' ],
+21 silly audit   '@babel/compat-data': [ '7.29.7' ],
+21 silly audit   '@babel/core': [ '7.29.7' ],
+21 silly audit   '@babel/generator': [ '7.29.13' ],
+21 silly audit   '@babel/helper-annotate-as-pure': [ '7.29.7' ],
+21 silly audit   '@babel/helper-compilation-targets': [ '7.29.7' ],
+21 silly audit   '@babel/helper-create-class-features-plugin': [ '7.29.7' ],
+21 silly audit   '@babel/helper-create-regexp-features-plugin': [ '7.29.7' ],
+21 silly audit   '@babel/helper-define-polyfill-provider': [ '0.6.8' ],
+21 silly audit   '@babel/helper-globals': [ '7.29.7' ],
+21 silly audit   '@babel/helper-member-expression-to-functions': [ '7.29.7' ],
+21 silly audit   '@babel/helper-module-imports': [ '7.29.7' ],
+21 silly audit   '@babel/helper-module-transforms': [ '7.29.7' ],
+21 silly audit   '@babel/helper-optimise-call-expression': [ '7.29.7' ],
+21 silly audit   '@babel/helper-plugin-utils': [ '7.29.7' ],
+21 silly audit   '@babel/helper-remap-async-to-generator': [ '7.29.7' ],
+21 silly audit   '@babel/helper-replace-supers': [ '7.29.7' ],
+21 silly audit   '@babel/helper-skip-transparent-expression-wrappers': [ '7.29.7' ],
+21 silly audit   '@babel/helper-string-parser': [ '7.29.13' ],
+21 silly audit   '@babel/helper-validator-identifier': [ '7.29.7' ],
+21 silly audit   '@babel/helper-validator-option': [ '7.29.7' ],
+21 silly audit   '@babel/helper-wrap-function': [ '7.29.7' ],
+21 silly audit   '@babel/helpers': [ '7.29.7' ],
+21 silly audit   '@babel/parser': [ '7.29.13' ],
+21 silly audit   '@babel/plugin-proposal-decorators': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-proposal-export-default-from': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-syntax-decorators': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-syntax-dynamic-import': [ '7.8.3' ],
+21 silly audit   '@babel/plugin-syntax-export-default-from': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-syntax-flow': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-syntax-jsx': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-syntax-nullish-coalescing-operator': [ '7.8.3' ],
+21 silly audit   '@babel/plugin-syntax-optional-chaining': [ '7.8.3' ],
+21 silly audit   '@babel/plugin-syntax-typescript': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-async-generator-functions': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-async-to-generator': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-block-scoping': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-class-properties': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-class-static-block': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-classes': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-destructuring': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-export-namespace-from': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-flow-strip-types': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-for-of': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-logical-assignment-operators': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-modules-commonjs': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-named-capturing-groups-regex': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-nullish-coalescing-operator': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-object-rest-spread': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-optional-catch-binding': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-optional-chaining': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-parameters': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-private-methods': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-private-property-in-object': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-react-display-name': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-react-jsx': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-react-jsx-development': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-react-pure-annotations': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-runtime': [ '7.29.7' ],
+21 silly audit   '@babel/plugin-transform-typescript': [ '7.29.9' ],
+21 silly audit   '@babel/plugin-transform-unicode-regex': [ '7.29.7' ],
+21 silly audit   '@babel/preset-typescript': [ '7.29.7' ],
+21 silly audit   '@babel/runtime': [ '7.29.7' ],
+21 silly audit   '@babel/template': [ '7.29.7' ],
+21 silly audit   '@babel/traverse': [ '7.29.13' ],
+21 silly audit   '@babel/types': [ '7.29.11' ],
+21 silly audit   '@expo-google-fonts/be-vietnam-pro': [ '0.4.1' ],
+21 silly audit   '@expo/code-signing-certificates': [ '0.0.7' ],
+21 silly audit   '@expo/config': [ '58.0.11' ],
+21 silly audit   '@expo/config-plugins': [ '58.0.12' ],
+21 silly audit   semver: [ '7.8.6', '7.8.5', '6.3.1' ],
+21 silly audit   '@expo/config-types': [ '58.0.3' ],
+21 silly audit   '@expo/devcert': [ '1.2.2' ],
+21 silly audit   debug: [ '3.2.7', '2.6.9', '4.4.3' ],
+21 silly audit   '@expo/dom-webview': [ '58.0.2' ],
+21 silly audit   '@expo/env': [ '2.5.4' ],
+21 silly audit   '@expo/fingerprint': [ '0.21.9' ],
+21 silly audit   '@expo/image-utils': [ '0.12.6' ],
+21 silly audit   '@expo/inline-modules': [ '0.2.9' ],
+21 silly audit   '@expo/json-file': [ '11.2.1' ],
+21 silly audit   '@expo/local-build-cache-provider': [ '58.0.11' ],
+21 silly audit   '@expo/log-box': [ '58.0.15' ],
+21 silly audit   '@expo/log-box-utils': [ '58.0.2' ],
+21 silly audit   '@expo/metro': [ '58.0.0' ],
+21 silly audit   '@expo/metro-config': [ '58.0.21' ],
+21 silly audit   picomatch: [ '4.0.7', '2.3.2' ],
+21 silly audit   '@expo/metro-file-map': [ '58.0.5' ],
+21 silly audit   'agent-base': [ '7.1.4', '6.0.2' ],
+21 silly audit   'https-proxy-agent': [ '7.0.6', '5.0.1' ],
+21 silly audit   metro: [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-babel-transformer': [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-cache': [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-cache-key': [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-config': [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-core': [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-file-map': [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-minify-terser': [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-resolver': [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-runtime': [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-source-map': [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-symbolicate': [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-transform-plugins': [ '0.87.1', '0.87.3' ],
+21 silly audit   'metro-transform-worker': [ '0.87.1', '0.87.3' ],
+21 silly audit   'mime-db': [ '1.54.0', '1.52.0' ],
+21 silly audit   'mime-types': [ '3.0.2', '2.1.35' ],
+21 silly audit   ob1: [ '0.87.1', '0.87.3' ],
+21 silly audit   '@expo/modules-macros-linux-arm64': [ '0.29.0' ],
+21 silly audit   '@expo/modules-macros-linux-x64': [ '0.29.0' ],
+21 silly audit   '@expo/modules-macros-win32-arm64': [ '0.29.0' ],
+21 silly audit   '@expo/modules-macros-win32-x64': [ '0.29.0' ],
+21 silly audit   '@expo/osascript': [ '2.8.1' ],
+21 silly audit   '@expo/package-manager': [ '1.14.2' ],
+21 silly audit   '@expo/platforms': [ '58.0.1' ],
+21 silly audit   '@expo/plist': [ '0.10.1' ],
+21 silly audit   '@expo/prebuild-config': [ '58.0.19' ],
+21 silly audit   '@expo/require-utils': [ '58.0.5' ],
+21 silly audit   '@expo/schema-utils': [ '58.0.3' ],
+21 silly audit   '@expo/sdk-runtime-versions': [ '1.0.1' ],
+21 silly audit   '@expo/spawn-async': [ '1.8.0' ],
+21 silly audit   '@expo/sudo-prompt': [ '9.3.2' ],
+21 silly audit   '@expo/vector-icons': [ '15.1.1' ],
+21 silly audit   '@expo/xcpretty': [ '4.4.7' ],
+21 silly audit   '@isaacs/ttlcache': [ '1.4.1' ],
+21 silly audit   '@jest/schemas': [ '29.6.3' ],
+21 silly audit   '@jest/types': [ '29.6.3' ],
+21 silly audit   '@jridgewell/gen-mapping': [ '0.3.13' ],
+21 silly audit   '@jridgewell/remapping': [ '2.3.5' ],
+21 silly audit   '@jridgewell/resolve-uri': [ '3.1.2' ],
+21 silly audit   '@jridgewell/source-map': [ '0.3.11' ],
+21 silly audit   '@jridgewell/sourcemap-codec': [ '1.6.0' ],
+21 silly audit   '@jridgewell/trace-mapping': [ '0.3.31' ],
+21 silly audit   '@noxcturnal/noxcturnal-darwin-arm64': [ '0.1.12' ],
+21 silly audit   '@noxcturnal/noxcturnal-darwin-x64': [ '0.1.12' ],
+21 silly audit   '@noxcturnal/noxcturnal-linux-arm64-gnu': [ '0.1.12' ],
+21 silly audit   '@noxcturnal/noxcturnal-linux-arm64-musl': [ '0.1.12' ],
+21 silly audit   '@noxcturnal/noxcturnal-linux-x64-gnu': [ '0.1.12' ],
+21 silly audit   '@noxcturnal/noxcturnal-linux-x64-musl': [ '0.1.12' ],
+21 silly audit   '@noxcturnal/noxcturnal-win32-arm64-msvc': [ '0.1.12' ],
+21 silly audit   '@noxcturnal/noxcturnal-win32-x64-msvc': [ '0.1.12' ],
+21 silly audit   '@oxc-project/types': [ '0.154.0' ],
+21 silly audit   '@react-native-async-storage/async-storage': [ '2.2.0' ],
+21 silly audit   '@react-native/asset-utils': [ '0.88.1' ],
+21 silly audit   '@react-native/babel-plugin-codegen': [ '0.88.1' ],
+21 silly audit   '@react-native/codegen': [ '0.88.1' ],
+21 silly audit   'flow-estree': [ '0.327.0', '0.331.0', '0.336.0' ],
+21 silly audit   'flow-parser': [ '0.327.0', '0.331.0', '0.336.0' ],
+21 silly audit   '@react-native/community-cli-plugin': [ '0.88.1' ],
+21 silly audit   commander: [ '12.1.0', '7.2.0', '2.20.3' ],
+21 silly audit   '@react-native/debugger-frontend': [ '0.88.1' ],
+21 silly audit   '@react-native/debugger-shell': [ '0.88.1' ],
+21 silly audit   '@react-native/dev-middleware': [ '0.88.1' ],
+21 silly audit   '@react-native/gradle-plugin': [ '0.88.1' ],
+21 silly audit   '@react-native/js-polyfills': [ '0.88.1' ],
+21 silly audit   '@react-native/normalize-colors': [ '0.88.1' ],
+21 silly audit   '@react-native/virtualized-lists': [ '0.88.1' ],
+21 silly audit   '@react-navigation/core': [ '6.4.17' ],
+21 silly audit   '@react-navigation/elements': [ '1.3.31' ],
+21 silly audit   '@react-navigation/native': [ '6.1.18' ],
+21 silly audit   '@react-navigation/native-stack': [ '6.11.0' ],
+21 silly audit   '@react-navigation/routers': [ '6.1.9' ],
+21 silly audit   '@sinclair/typebox': [ '0.27.12' ],
+21 silly audit   '@socket.io/component-emitter': [ '3.1.2' ],
+21 silly audit   '@types/geojson': [ '7946.0.16' ],
+21 silly audit   '@types/istanbul-lib-coverage': [ '2.0.6' ],
+21 silly audit   '@types/istanbul-lib-report': [ '3.0.3' ],
+21 silly audit   '@types/istanbul-reports': [ '3.0.4' ],
+21 silly audit   '@types/node': [ '26.6.3' ],
+21 silly audit   '@types/yargs': [ '17.0.35' ],
+21 silly audit   '@types/yargs-parser': [ '21.0.3' ],
+21 silly audit   '@ungap/structured-clone': [ '1.4.0' ],
+21 silly audit   '@xmldom/xmldom': [ '0.8.15', '0.9.12' ],
+21 silly audit   '2g': [ '1.0.1' ],
+21 silly audit   'abort-controller': [ '3.0.0' ],
+21 silly audit   accepts: [ '2.0.0', '1.3.8' ],
+21 silly audit   acorn: [ '8.18.0' ],
+21 silly audit   'agent-cli-detector': [ '0.1.7' ],
+21 silly audit   anser: [ '1.4.10' ],
+21 silly audit   'ansi-escapes': [ '4.3.2' ],
+21 silly audit   'type-fest': [ '0.21.3', '0.7.1' ],
+21 silly audit   'ansi-regex': [ '5.0.1', '4.1.1' ],
+21 silly audit   'ansi-styles': [ '4.3.0', '3.2.1', '5.2.0' ],
+21 silly audit   arg: [ '5.0.2' ],
+21 silly audit   argparse: [ '2.0.1' ],
+21 silly audit   asap: [ '2.0.6' ],
+21 silly audit   asynckit: [ '0.4.0' ],
+21 silly audit   axios: [ '1.20.0' ],
+21 silly audit   'babel-plugin-polyfill-corejs2': [ '0.4.17' ],
+21 silly audit   'babel-plugin-polyfill-corejs3': [ '0.13.0' ],
+21 silly audit   'babel-plugin-polyfill-regenerator': [ '0.6.8' ],
+21 silly audit   'babel-plugin-react-compiler': [ '1.0.0' ],
+21 silly audit   'babel-plugin-react-native-web': [ '0.21.4' ],
+21 silly audit   'babel-plugin-syntax-hermes-parser': [ '0.36.0' ],
+21 silly audit   'hermes-estree': [ '0.36.0', '0.36.1' ],
+21 silly audit   'hermes-parser': [ '0.36.0', '0.36.1' ],
+21 silly audit   'babel-plugin-transform-flow-enums': [ '0.0.2' ],
+21 silly audit   'babel-preset-expo': [ '58.0.24' ],
+21 silly audit   badgin: [ '1.2.3' ],
+21 silly audit   'balanced-match': [ '4.0.4' ],
+21 silly audit   'base64-js': [ '1.5.1' ],
+21 silly audit   'baseline-browser-mapping': [ '2.11.26' ],
+21 silly audit   'big-integer': [ '1.6.52' ],
+21 silly audit   'bplist-creator': [ '0.1.0' ],
+21 silly audit   'bplist-parser': [ '0.3.1' ],
+21 silly audit   'brace-expansion': [ '5.0.12' ],
+21 silly audit   braces: [ '3.0.3' ],
+21 silly audit   browserslist: [ '4.29.2' ],
+21 silly audit   bser: [ '2.1.1' ],
+21 silly audit   'buffer-from': [ '1.1.2' ],
+21 silly audit   bytes: [ '3.1.2' ],
+21 silly audit   'call-bind-apply-helpers': [ '1.0.2' ],
+21 silly audit   camelcase: [ '6.3.0' ],
+21 silly audit   'caniuse-lite': [ '1.0.30001813' ],
+21 silly audit   chalk: [ '4.1.2', '2.4.2' ],
+21 silly audit   'ci-info': [ '3.9.0' ],
+21 silly audit   'cli-cursor': [ '2.1.0' ],
+21 silly audit   'cli-spinners': [ '2.9.2' ],
+21 silly audit   cliui: [ '8.0.1' ],
+21 silly audit   clone: [ '1.0.4' ],
+21 silly audit   'color-convert': [ '2.0.1', '1.9.3' ],
+21 silly audit   'color-name': [ '1.1.4', '1.1.3' ],
+21 silly audit   'combined-stream': [ '1.0.8' ],
+21 silly audit   compressible: [ '2.0.18' ],
+21 silly audit   compression: [ '1.8.2' ],
+21 silly audit   ms: [ '2.0.0', '2.1.3' ],
+21 silly audit   negotiator: [ '0.6.4', '0.6.3', '1.1.0' ],
+21 silly audit   connect: [ '3.7.0' ],
+21 silly audit   'content-type': [ '2.1.0' ],
+21 silly audit   'convert-source-map': [ '2.0.0' ],
+21 silly audit   'core-js-compat': [ '3.50.0' ],
+21 silly audit   'cross-spawn': [ '7.0.6' ],
+21 silly audit   defaults: [ '1.0.4' ],
+21 silly audit   'define-lazy-prop': [ '2.0.0' ],
+21 silly audit   'delayed-stream': [ '1.0.0' ],
+21 silly audit   depd: [ '2.0.0' ],
+21 silly audit   destroy: [ '1.2.0' ],
+21 silly audit   'detect-libc': [ '2.1.2' ],
+21 silly audit   'dnssd-advertise': [ '1.1.6' ],
+21 silly audit   'dunder-proto': [ '1.0.1' ],
+21 silly audit   'ee-first': [ '1.1.1' ],
+21 silly audit   'electron-to-chromium': [ '1.5.440' ],
+21 silly audit   'emoji-regex': [ '8.0.0' ],
+21 silly audit   encodeurl: [ '1.0.2', '2.0.0' ],
+21 silly audit   'engine.io-client': [ '6.6.7' ],
+21 silly audit   ws: [ '8.21.3', '8.22.2', '7.5.13' ],
+21 silly audit   'engine.io-parser': [ '5.2.3' ],
+21 silly audit   'error-stack-parser': [ '2.1.4' ],
+21 silly audit   'es-define-property': [ '1.0.1' ],
+21 silly audit   'es-errors': [ '1.3.0' ],
+21 silly audit   'es-object-atoms': [ '1.1.2' ],
+21 silly audit   'es-set-tostringtag': [ '2.1.0' ],
+21 silly audit   escalade: [ '3.2.0' ],
+21 silly audit   'escape-html': [ '1.0.3' ],
+21 silly audit   'escape-string-regexp': [ '4.0.0', '1.0.5' ],
+21 silly audit   etag: [ '1.8.1' ],
+21 silly audit   'event-target-shim': [ '5.0.1' ],
+21 silly audit   expo: [ '58.0.23' ],
+21 silly audit   'expo-application': [ '58.1.2' ],
+21 silly audit   'expo-asset': [ '58.0.20' ],
+21 silly audit   'expo-clipboard': [ '58.0.4' ],
+21 silly audit   'expo-constants': [ '58.0.15' ],
+21 silly audit   'expo-device': [ '58.0.5' ],
+21 silly audit   'expo-file-system': [ '58.0.13' ],
+21 silly audit   'expo-font': [ '58.0.11' ],
+21 silly audit   'expo-location': [ '58.0.20' ],
+21 silly audit   'expo-modules-autolinking': [ '58.0.17' ],
+21 silly audit   'expo-modules-cli': [ '0.4.0' ],
+21 silly audit   'expo-modules-core': [ '58.0.30' ],
+21 silly audit   'expo-modules-jsi': [ '58.0.22' ],
+21 silly audit   'expo-modules-macros': [ '0.29.0' ],
+21 silly audit   'expo-notifications': [ '58.1.8' ],
+21 silly audit   'expo-secure-store': [ '58.0.2' ],
+21 silly audit   'expo-server': [ '58.0.6' ],
+21 silly audit   'expo-status-bar': [ '58.0.4' ],
+21 silly audit   '@expo/cli': [ '58.1.19' ],
+21 silly audit   '@expo/router-server': [ '58.0.21' ],
+21 silly audit   '@expo/devtools': [ '58.0.2' ],
+21 silly audit   '@expo/ws-tunnel': [ '2.0.1' ],
+21 silly audit   'expo-keep-awake': [ '58.0.3' ],
+21 silly audit   'exponential-backoff': [ '3.1.3' ],
+21 silly audit   'fast-deep-equal': [ '3.1.3' ],
+21 silly audit   'fb-dotslash': [ '0.5.8' ],
+21 silly audit   'fb-watchman': [ '2.0.2' ],
+21 silly audit   'fetch-nodeshim': [ '0.4.10' ],
+21 silly audit   'fill-range': [ '7.1.1' ],
+21 silly audit   'filter-obj': [ '1.1.0' ],
+21 silly audit   finalhandler: [ '1.1.2' ],
+21 silly audit   'flow-enums-runtime': [ '0.0.6' ],
+21 silly audit   'follow-redirects': [ '1.16.3' ],
+21 silly audit   'form-data': [ '4.0.6' ],
+21 silly audit   fresh: [ '0.5.2' ],
+21 silly audit   'function-bind': [ '1.1.2' ],
+21 silly audit   gensync: [ '1.0.0-beta.2' ],
+21 silly audit   'get-caller-file': [ '2.0.5' ],
+21 silly audit   'get-intrinsic': [ '1.3.0' ],
+21 silly audit   'get-proto': [ '1.0.1' ],
+21 silly audit   getenv: [ '2.0.0' ],
+21 silly audit   glob: [ '13.0.7' ],
+21 silly audit   gopd: [ '1.2.0' ],
+21 silly audit   'graceful-fs': [ '4.2.11' ],
+21 silly audit   'has-flag': [ '4.0.0', '3.0.0' ],
+21 silly audit   'has-symbols': [ '1.1.0' ],
+21 silly audit   'has-tostringtag': [ '1.0.2' ],
+21 silly audit   hasown: [ '2.0.4' ],
+21 silly audit   'hermes-compiler': [ '260318099.0.5' ],
+21 silly audit   'hosted-git-info': [ '7.0.2' ],
+21 silly audit   'lru-cache': [ '10.4.3', '5.1.1', '11.5.3' ],
+21 silly audit   'http-errors': [ '2.0.1' ],
+21 silly audit   statuses: [ '2.0.2', '1.5.0' ],
+21 silly audit   ignore: [ '5.3.2' ],
+21 silly audit   inherits: [ '2.0.4' ],
+21 silly audit   invariant: [ '2.2.4' ],
+21 silly audit   'is-core-module': [ '2.17.0' ],
+21 silly audit   'is-docker': [ '2.2.1' ],
+21 silly audit   'is-fullwidth-code-point': [ '3.0.0' ],
+21 silly audit   'is-number': [ '7.0.0' ],
+21 silly audit   'is-plain-obj': [ '2.1.0' ],
+21 silly audit   'is-wsl': [ '2.2.0' ],
+21 silly audit   isexe: [ '2.0.0' ],
+21 silly audit   'jest-get-type': [ '29.6.3' ],
+21 silly audit   'jest-util': [ '29.7.0' ],
+21 silly audit   'jest-validate': [ '29.7.0' ],
+21 silly audit   'jest-worker': [ '29.7.0' ],
+21 silly audit   'supports-color': [ '8.1.1', '5.5.0', '7.2.0' ],
+21 silly audit   'jimp-compact': [ '0.16.1' ],
+21 silly audit   'js-tokens': [ '4.0.0' ],
+21 silly audit   'js-yaml': [ '4.3.2' ],
+21 silly audit   'jsc-safe-url': [ '0.2.4' ],
+21 silly audit   jsesc: [ '3.1.0' ],
+21 silly audit   json5: [ '2.2.3' ],
+21 silly audit   kleur: [ '3.0.3' ],
+21 silly audit   'lan-network': [ '0.2.1' ],
+21 silly audit   leven: [ '3.1.0' ],
+21 silly audit   lightningcss: [ '1.33.0' ],
+21 silly audit   'lightningcss-android-arm64': [ '1.33.0' ],
+21 silly audit   'lightningcss-darwin-arm64': [ '1.33.0' ],
+21 silly audit   'lightningcss-darwin-x64': [ '1.33.0' ],
+21 silly audit   'lightningcss-freebsd-x64': [ '1.33.0' ],
+21 silly audit   'lightningcss-linux-arm-gnueabihf': [ '1.33.0' ],
+21 silly audit   'lightningcss-linux-arm64-gnu': [ '1.33.0' ],
+21 silly audit   'lightningcss-linux-arm64-musl': [ '1.33.0' ],
+21 silly audit   'lightningcss-linux-x64-gnu': [ '1.33.0' ],
+21 silly audit   'lightningcss-linux-x64-musl': [ '1.33.0' ],
+21 silly audit   'lightningcss-win32-arm64-msvc': [ '1.33.0' ],
+21 silly audit   'lightningcss-win32-x64-msvc': [ '1.33.0' ],
+21 silly audit   'lodash.debounce': [ '4.0.8' ],
+21 silly audit   'lodash.throttle': [ '4.1.1' ],
+21 silly audit   'log-symbols': [ '2.2.0' ],
+21 silly audit   'loose-envify': [ '1.4.0' ],
+21 silly audit   makeerror: [ '1.0.12' ],
+21 silly audit   'math-intrinsics': [ '1.1.0' ],
+21 silly audit   'memoize-one': [ '5.2.1' ],
+21 silly audit   'merge-options': [ '3.0.4' ],
+21 silly audit   'merge-stream': [ '2.0.0' ],
+21 silly audit   micromatch: [ '4.0.8' ],
+21 silly audit   mime: [ '1.6.0' ],
+21 silly audit   'mimic-fn': [ '1.2.0' ],
+21 silly audit   minimatch: [ '10.2.6' ],
+21 silly audit   minipass: [ '7.1.3' ],
+21 silly audit   multitars: [ '1.0.2' ],
+21 silly audit   nanoid: [ '3.3.20' ],
+21 silly audit   'node-forge': [ '1.4.3' ],
+21 silly audit   'node-int64': [ '0.4.0' ],
+21 silly audit   'node-releases': [ '2.0.57' ],
+21 silly audit   noxcturnal: [ '0.1.12' ],
+21 silly audit   'npm-package-arg': [ '11.0.3' ],
+21 silly audit   nullthrows: [ '1.1.1' ],
+21 silly audit   'on-finished': [ '2.3.0', '2.4.1' ],
+21 silly audit   'on-headers': [ '1.1.0' ],
+21 silly audit   onetime: [ '2.0.1' ],
+21 silly audit   open: [ '8.4.2' ],
+21 silly audit   ora: [ '3.4.0' ],
+21 silly audit   'strip-ansi': [ '5.2.0', '6.0.1' ],
+21 silly audit   'parse-png': [ '2.1.0' ],
+21 silly audit   parseurl: [ '1.3.3' ],
+21 silly audit   'path-key': [ '3.1.1' ],
+21 silly audit   'path-parse': [ '1.0.7' ],
+21 silly audit   'path-scurry': [ '2.0.2' ],
+21 silly audit   picocolors: [ '1.1.1' ],
+21 silly audit   plist: [ '3.1.1' ],
+21 silly audit   pngjs: [ '3.4.0' ],
+21 silly audit   postcss: [ '8.5.32' ],
+21 silly audit   'pretty-format': [ '29.7.0' ],
+21 silly audit   'react-is': [ '18.3.1', '16.13.1' ],
+21 silly audit   'proc-log': [ '4.2.0' ],
+21 silly audit   progress: [ '2.0.3' ],
+21 silly audit   promise: [ '8.3.0' ],
+21 silly audit   prompts: [ '2.4.2' ],
+21 silly audit   'proxy-from-env': [ '2.1.0' ],
+21 silly audit   'query-string': [ '7.1.3' ],
+21 silly audit   'range-parser': [ '1.2.1' ],
+21 silly audit   react: [ '19.3.0' ],
+21 silly audit   'react-devtools-core': [ '6.1.5' ],
+21 silly audit   'react-freeze': [ '1.0.4' ],
+21 silly audit   'react-native': [ '0.88.1' ],
+21 silly audit   'react-native-maps': [ '1.29.11' ],
+21 silly audit   'react-native-safe-area-context': [ '5.11.1' ],
+21 silly audit   'react-native-screens': [ '4.30.1' ],
+21 silly audit   'react-native-webview': [ '14.0.1' ],
+21 silly audit   'react-refresh': [ '0.14.2' ],
+21 silly audit   regenerate: [ '1.4.2' ],
+21 silly audit   'regenerate-unicode-properties': [ '10.3.0' ],
+21 silly audit   'regenerator-runtime': [ '0.13.11' ],
+21 silly audit   'regexpu-core': [ '6.4.0' ],
+21 silly audit   regjsgen: [ '0.8.0' ],
+21 silly audit   regjsparser: [ '0.13.3' ],
+21 silly audit   'require-directory': [ '2.1.1' ],
+21 silly audit   resolve: [ '1.22.12' ],
+21 silly audit   'resolve-from': [ '5.0.0' ],
+21 silly audit   'resolve-workspace-root': [ '2.0.1' ],
+21 silly audit   'restore-cursor': [ '2.0.0' ],
+21 silly audit   'safe-buffer': [ '5.2.1' ],
+21 silly audit   'sandbox-cli-detector': [ '0.2.0' ],
+21 silly audit   sax: [ '1.6.1' ],
+21 silly audit   scheduler: [ '0.28.0' ],
+21 silly audit   send: [ '0.19.2' ],
+21 silly audit   'serialize-error': [ '2.1.0' ],
+21 silly audit   'serve-static': [ '1.16.3' ],
+21 silly audit   setprototypeof: [ '1.2.0' ],
+21 silly audit   'shebang-command': [ '2.0.0' ],
+21 silly audit   'shebang-regex': [ '3.0.0' ],
+21 silly audit   'shell-quote': [ '1.11.0' ],
+21 silly audit   'signal-exit': [ '3.0.7' ],
+21 silly audit   'simple-plist': [ '1.3.1' ],
+21 silly audit   sisteransi: [ '1.0.5' ],
+21 silly audit   slugify: [ '1.6.9' ],
+21 silly audit   'socket.io-client': [ '4.8.4' ],
+21 silly audit   'socket.io-parser': [ '4.2.7' ],
+21 silly audit   'source-map': [ '0.5.7', '0.6.1' ],
+21 silly audit   'source-map-js': [ '1.2.2' ],
+21 silly audit   'source-map-support': [ '0.5.21' ],
+21 silly audit   'split-on-first': [ '1.1.0' ],
+21 silly audit   stackframe: [ '1.3.4' ],
+21 silly audit   'stacktrace-parser': [ '0.1.11' ],
+21 silly audit   'stream-buffers': [ '2.2.0' ],
+21 silly audit   'strict-uri-encode': [ '2.0.0' ],
+21 silly audit   'string-width': [ '4.2.3' ],
+21 silly audit   'structured-headers': [ '0.4.1' ],
+21 silly audit   'supports-hyperlinks': [ '2.3.0' ],
+21 silly audit   'supports-preserve-symlinks-flag': [ '1.0.0' ],
+21 silly audit   'terminal-link': [ '2.1.1' ],
+21 silly audit   terser: [ '5.51.2' ],
+21 silly audit   throat: [ '5.0.0' ],
+21 silly audit   tinyglobby: [ '0.2.17' ],
+21 silly audit   fdir: [ '6.5.0' ],
+21 silly audit   tmpl: [ '1.0.5' ],
+21 silly audit   'to-regex-range': [ '5.0.1' ],
+21 silly audit   toidentifier: [ '1.0.1' ],
+21 silly audit   toqr: [ '0.1.1' ],
+21 silly audit   'ua-parser-js': [ '0.7.41' ],
+21 silly audit   'undici-types': [ '8.9.0' ],
+21 silly audit   'unicode-canonical-property-names-ecmascript': [ '2.0.1' ],
+21 silly audit   'unicode-match-property-ecmascript': [ '2.0.0' ],
+21 silly audit   'unicode-match-property-value-ecmascript': [ '2.2.1' ],
+21 silly audit   'unicode-property-aliases-ecmascript': [ '2.2.0' ],
+21 silly audit   unpipe: [ '1.0.0' ],
+21 silly audit   'update-browserslist-db': [ '1.3.3' ],
+21 silly audit   'use-latest-callback': [ '0.2.6' ],
+21 silly audit   'utils-merge': [ '1.0.1' ],
+21 silly audit   'validate-npm-package-name': [ '5.0.1' ],
+21 silly audit   vary: [ '1.1.2' ],
+21 silly audit   vlq: [ '1.0.1' ],
+21 silly audit   walker: [ '1.0.8' ],
+21 silly audit   'warn-once': [ '0.1.1' ],
+21 silly audit   wcwidth: [ '1.0.1' ],
+21 silly audit   'whatwg-fetch': [ '3.6.20' ],
+21 silly audit   'whatwg-url-minimum': [ '0.2.0' ],
+21 silly audit   which: [ '2.0.2' ],
+21 silly audit   'wrap-ansi': [ '7.0.0' ],
+21 silly audit   xcode: [ '4.0.0' ],
+21 silly audit   xml2js: [ '0.6.0' ],
+21 silly audit   xmlbuilder: [ '11.0.1', '15.1.1' ],
+21 silly audit   'xmlhttprequest-ssl': [ '2.1.2' ],
+21 silly audit   y18n: [ '5.0.8' ],
+21 silly audit   yallist: [ '3.1.1' ],
+21 silly audit   yargs: [ '17.7.3' ],
+21 silly audit   'yargs-parser': [ '21.1.1' ],
+21 silly audit   'decode-uri-component': [ '0.5.1' ]
+21 silly audit }
+22 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\lightningcss-win32-arm64-msvc
+23 silly reify mark deleted [
+23 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\lightningcss-win32-arm64-msvc'
+23 silly reify ]
+24 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\lightningcss-linux-x64-musl
+25 silly reify mark deleted [
+25 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\lightningcss-linux-x64-musl'
+25 silly reify ]
+26 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\lightningcss-linux-x64-gnu
+27 silly reify mark deleted [
+27 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\lightningcss-linux-x64-gnu'
+27 silly reify ]
+28 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\lightningcss-linux-arm64-musl
+29 silly reify mark deleted [
+29 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\lightningcss-linux-arm64-musl'
+29 silly reify ]
+30 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\lightningcss-linux-arm64-gnu
+31 silly reify mark deleted [
+31 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\lightningcss-linux-arm64-gnu'
+31 silly reify ]
+32 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\lightningcss-linux-arm-gnueabihf
+33 silly reify mark deleted [
+33 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\lightningcss-linux-arm-gnueabihf'
+33 silly reify ]
+34 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\lightningcss-freebsd-x64
+35 silly reify mark deleted [
+35 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\lightningcss-freebsd-x64'
+35 silly reify ]
+36 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\lightningcss-darwin-x64
+37 silly reify mark deleted [
+37 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\lightningcss-darwin-x64'
+37 silly reify ]
+38 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\lightningcss-darwin-arm64
+39 silly reify mark deleted [
+39 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\lightningcss-darwin-arm64'
+39 silly reify ]
+40 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\lightningcss-android-arm64
+41 silly reify mark deleted [
+41 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\lightningcss-android-arm64'
+41 silly reify ]
+42 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\@noxcturnal\noxcturnal-win32-arm64-msvc
+43 silly reify mark deleted [
+43 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\@noxcturnal\\noxcturnal-win32-arm64-msvc'
+43 silly reify ]
+44 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\@noxcturnal\noxcturnal-linux-x64-musl
+45 silly reify mark deleted [
+45 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\@noxcturnal\\noxcturnal-linux-x64-musl'
+45 silly reify ]
+46 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\@noxcturnal\noxcturnal-linux-x64-gnu
+47 silly reify mark deleted [
+47 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\@noxcturnal\\noxcturnal-linux-x64-gnu'
+47 silly reify ]
+48 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\@noxcturnal\noxcturnal-linux-arm64-musl
+49 silly reify mark deleted [
+49 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\@noxcturnal\\noxcturnal-linux-arm64-musl'
+49 silly reify ]
+50 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\@noxcturnal\noxcturnal-linux-arm64-gnu
+51 silly reify mark deleted [
+51 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\@noxcturnal\\noxcturnal-linux-arm64-gnu'
+51 silly reify ]
+52 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\@noxcturnal\noxcturnal-darwin-x64
+53 silly reify mark deleted [
+53 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\@noxcturnal\\noxcturnal-darwin-x64'
+53 silly reify ]
+54 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\@noxcturnal\noxcturnal-darwin-arm64
+55 silly reify mark deleted [
+55 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\@noxcturnal\\noxcturnal-darwin-arm64'
+55 silly reify ]
+56 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\@expo\modules-macros-win32-arm64
+57 silly reify mark deleted [
+57 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\@expo\\modules-macros-win32-arm64'
+57 silly reify ]
+58 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\@expo\modules-macros-linux-x64
+59 silly reify mark deleted [
+59 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\@expo\\modules-macros-linux-x64'
+59 silly reify ]
+60 verbose reify failed optional dependency E:\ThucTapTotNghiep\meetup-app\frontend\node_modules\@expo\modules-macros-linux-arm64
+61 silly reify mark deleted [
+61 silly reify   'E:\\ThucTapTotNghiep\\meetup-app\\frontend\\node_modules\\@expo\\modules-macros-linux-arm64'
+61 silly reify ]
+62 http fetch GET 200 https://registry.npmjs.org/npm 519ms
+63 http cache decode-uri-component@https://registry.npmjs.org/decode-uri-component/-/decode-uri-component-0.5.1.tgz 0ms (cache hit)
+64 silly tarball no local data for decode-uri-component@https://registry.npmjs.org/decode-uri-component/-/decode-uri-component-0.5.1.tgz. Extracting by manifest.
+65 http fetch GET 200 https://registry.npmjs.org/decode-uri-component/-/decode-uri-component-0.5.1.tgz 61ms (cache miss)
+66 http fetch POST 200 https://registry.npmjs.org/-/npm/v1/security/advisories/bulk 264ms
+67 silly audit report {
+67 silly audit report   glob: [
+67 silly audit report     {
+67 silly audit report       id: 1244013,
+67 silly audit report       url: 'https://github.com/advisories/GHSA-3g3m-2fjr-6pw4',
+67 silly audit report       title: 'Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal',
+67 silly audit report       severity: 'moderate',
+67 silly audit report       vulnerable_versions: '>=9.0.0 <=14.0.1',
+67 silly audit report       cwe: [Array],
+67 silly audit report       cvss: [Object]
+67 silly audit report     }
+67 silly audit report   ],
+67 silly audit report   minimatch: [
+67 silly audit report     {
+67 silly audit report       id: 1244623,
+67 silly audit report       url: 'https://github.com/advisories/GHSA-g3hv-75wg-m249',
+67 silly audit report       title: 'minimatch has potential denial of service via globparts amplification',
+67 silly audit report       severity: 'moderate',
+67 silly audit report       vulnerable_versions: '>=7.0.0 <11.0.1',
+67 silly audit report       cwe: [Array],
+67 silly audit report       cvss: [Object]
+67 silly audit report     }
+67 silly audit report   ]
+67 silly audit report }
+68 silly packumentCache corgi:https://registry.npmjs.org/glob cache-miss
+69 silly packumentCache corgi:https://registry.npmjs.org/minimatch cache-miss
+70 http fetch GET 200 https://registry.npmjs.org/glob 91ms (cache miss)
+71 silly packumentCache corgi:https://registry.npmjs.org/glob set size:undefined disposed:false
+72 http fetch GET 200 https://registry.npmjs.org/minimatch 99ms (cache miss)
+73 silly packumentCache corgi:https://registry.npmjs.org/minimatch set size:undefined disposed:false
+74 silly packumentCache corgi:https://registry.npmjs.org/@expo%2ffingerprint cache-miss
+75 silly packumentCache corgi:https://registry.npmjs.org/@expo%2fcli cache-miss
+76 http fetch GET 200 https://registry.npmjs.org/@expo%2ffingerprint 65ms (cache miss)
+77 silly packumentCache corgi:https://registry.npmjs.org/@expo%2ffingerprint set size:undefined disposed:false
+78 http fetch GET 200 https://registry.npmjs.org/@expo%2fcli 144ms (cache miss)
+79 silly packumentCache corgi:https://registry.npmjs.org/@expo%2fcli set size:undefined disposed:false
+80 silly packumentCache corgi:https://registry.npmjs.org/expo cache-miss
+81 http fetch GET 200 https://registry.npmjs.org/expo 121ms (cache miss)
+82 silly packumentCache corgi:https://registry.npmjs.org/expo set size:undefined disposed:false
+83 silly packumentCache corgi:https://registry.npmjs.org/@expo%2fdom-webview cache-miss
+84 silly packumentCache corgi:https://registry.npmjs.org/@expo%2flog-box cache-miss
+85 silly packumentCache corgi:https://registry.npmjs.org/@expo%2fmetro-config cache-miss
+86 silly packumentCache corgi:https://registry.npmjs.org/babel-preset-expo cache-miss
+87 silly packumentCache corgi:https://registry.npmjs.org/expo-application cache-miss
+88 silly packumentCache corgi:https://registry.npmjs.org/expo-asset cache-miss
+89 silly packumentCache corgi:https://registry.npmjs.org/expo-clipboard cache-miss
+90 silly packumentCache corgi:https://registry.npmjs.org/expo-constants cache-miss
+91 silly packumentCache corgi:https://registry.npmjs.org/expo-device cache-miss
+92 silly packumentCache corgi:https://registry.npmjs.org/expo-file-system cache-miss
+93 silly packumentCache corgi:https://registry.npmjs.org/expo-font cache-miss
+94 silly packumentCache corgi:https://registry.npmjs.org/expo-location cache-miss
+95 silly packumentCache corgi:https://registry.npmjs.org/expo-notifications cache-miss
+96 silly packumentCache corgi:https://registry.npmjs.org/expo-secure-store cache-miss
+97 silly packumentCache corgi:https://registry.npmjs.org/expo-status-bar cache-miss
+98 silly packumentCache corgi:https://registry.npmjs.org/@expo%2frouter-server cache-miss
+99 silly packumentCache corgi:https://registry.npmjs.org/@expo%2fdevtools cache-miss
+100 silly packumentCache corgi:https://registry.npmjs.org/expo-keep-awake cache-miss
+101 http fetch GET 200 https://registry.npmjs.org/@expo%2flog-box 130ms (cache miss)
+102 silly packumentCache corgi:https://registry.npmjs.org/@expo%2flog-box set size:undefined disposed:false
+103 http fetch GET 200 https://registry.npmjs.org/@expo%2fdom-webview 183ms (cache miss)
+104 silly packumentCache corgi:https://registry.npmjs.org/@expo%2fdom-webview set size:undefined disposed:false
+105 http fetch GET 200 https://registry.npmjs.org/@expo%2frouter-server 278ms (cache miss)
+106 silly packumentCache corgi:https://registry.npmjs.org/@expo%2frouter-server set size:undefined disposed:false
+107 http fetch GET 200 https://registry.npmjs.org/expo-keep-awake 303ms (cache miss)
+108 silly packumentCache corgi:https://registry.npmjs.org/expo-keep-awake set size:undefined disposed:false
+109 http fetch GET 200 https://registry.npmjs.org/@expo%2fdevtools 428ms (cache miss)
+110 silly packumentCache corgi:https://registry.npmjs.org/@expo%2fdevtools set size:undefined disposed:false
+111 http fetch GET 200 https://registry.npmjs.org/expo-status-bar 478ms (cache miss)
+112 silly packumentCache corgi:https://registry.npmjs.org/expo-status-bar set size:undefined disposed:false
+113 http fetch GET 200 https://registry.npmjs.org/expo-clipboard 503ms (cache miss)
+114 silly packumentCache corgi:https://registry.npmjs.org/expo-clipboard set size:undefined disposed:false
+115 http fetch GET 200 https://registry.npmjs.org/expo-device 531ms (cache miss)
+116 silly packumentCache corgi:https://registry.npmjs.org/expo-device set size:undefined disposed:false
+117 http fetch GET 200 https://registry.npmjs.org/expo-secure-store 572ms (cache miss)
+118 silly packumentCache corgi:https://registry.npmjs.org/expo-secure-store set size:undefined disposed:false
+119 http fetch GET 200 https://registry.npmjs.org/expo-application 606ms (cache miss)
+120 silly packumentCache corgi:https://registry.npmjs.org/expo-application set size:undefined disposed:false
+121 http fetch GET 200 https://registry.npmjs.org/expo-location 646ms (cache miss)
+122 silly packumentCache corgi:https://registry.npmjs.org/expo-location set size:undefined disposed:false
+123 http fetch GET 200 https://registry.npmjs.org/expo-file-system 682ms (cache miss)
+124 silly packumentCache corgi:https://registry.npmjs.org/expo-file-system set size:undefined disposed:false
+125 http fetch GET 200 https://registry.npmjs.org/expo-font 731ms (cache miss)
+126 silly packumentCache corgi:https://registry.npmjs.org/expo-font set size:undefined disposed:false
+127 http fetch GET 200 https://registry.npmjs.org/expo-constants 756ms (cache miss)
+128 silly packumentCache corgi:https://registry.npmjs.org/expo-constants set size:undefined disposed:false
+129 http fetch GET 200 https://registry.npmjs.org/expo-asset 788ms (cache miss)
+130 silly packumentCache corgi:https://registry.npmjs.org/expo-asset set size:undefined disposed:false
+131 http fetch GET 200 https://registry.npmjs.org/expo-notifications 816ms (cache miss)
+132 silly packumentCache corgi:https://registry.npmjs.org/expo-notifications set size:undefined disposed:false
+133 http fetch GET 200 https://registry.npmjs.org/babel-preset-expo 847ms (cache miss)
+134 silly packumentCache corgi:https://registry.npmjs.org/babel-preset-expo set size:undefined disposed:false
+135 http fetch GET 200 https://registry.npmjs.org/@expo%2fmetro-config 873ms (cache miss)
+136 silly packumentCache corgi:https://registry.npmjs.org/@expo%2fmetro-config set size:undefined disposed:false
+137 silly ADD
+138 silly ADD
+139 silly ADD
+140 silly ADD
+141 silly ADD
+142 silly ADD
+143 silly ADD
+144 silly ADD
+145 silly ADD
+146 silly ADD
+147 silly ADD
+148 silly ADD
+149 silly ADD
+150 silly ADD
+151 silly ADD
+152 silly ADD
+153 silly ADD
+154 silly ADD
+155 silly ADD
+156 silly ADD
+157 silly CHANGE node_modules/decode-uri-component
+158 verbose cwd E:\ThucTapTotNghiep\meetup-app\frontend
+159 verbose os Windows_NT 10.0.26300
+160 verbose node v22.23.3
+161 verbose npm  v10.9.9
+162 notice
+162 notice New major version of npm available! 10.9.9 -> 12.2.2
+162 notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+162 notice To update run: npm install -g npm@12.2.2
+162 notice  { force: true, [Symbol(proc-log.meta)]: true }
+163 verbose exit 0
+164 info ok

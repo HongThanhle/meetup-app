@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import {
+  getApiErrorMessage,
   login as apiLogin,
   register as apiRegister,
 } from '../services/api';
@@ -56,7 +57,7 @@ export default function LoginScreen() {
 
       await login(result.token, result.user);
     } catch (err) {
-      const message = err.response?.data?.error || err.message;
+      const message = getApiErrorMessage(err, 'Không thể đăng nhập. Vui lòng thử lại.');
       Alert.alert('Lỗi', message);
     } finally {
       setLoading(false);
